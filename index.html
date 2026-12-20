@@ -173,6 +173,17 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:80;padding:10px 18px;border-radius:14px;background:rgba(30,33,46,.96);border:1px solid var(--line);font-size:14px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
 #toast.on{opacity:1}
 
+.calh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.calh b{font-size:18px}.calh small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+.calh .ico{font-size:22px;color:var(--txt);background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cgrid .wd{font-size:11.5px;color:var(--mut);padding:4px 0}
+.cd{aspect-ratio:1;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:15px;position:relative;font-variant-numeric:tabular-nums}
+.cd.out{opacity:.28}.cd.td{border:1.5px solid rgba(124,196,255,.7)}
+.cd.sel{background:linear-gradient(140deg,#f3d98d,#c9962b);color:#1d1503;font-weight:800}
+.cd i{position:absolute;bottom:5px;left:0;right:0;display:flex;justify-content:center;gap:3px}
+.cd i s{width:5px;height:5px;border-radius:50%;background:var(--gold)}.cd i s.y{background:#ff8fa3}.cd i s.m{background:var(--acc)}
+.cd.sel i s{background:#1d1503}
 .tones>div{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 .tones>div:last-child{border:0}
 .tones span{flex:1}
@@ -205,6 +216,16 @@ input[type=range]{width:100%;accent-color:var(--gold)}
     <div id="list"></div>
     <div id="upc"></div>
     <div class="sigwrap"><div class="sig">DESIGNED BY WAIL ELZAIN</div><div class="sigar" data-t="design"></div></div>
+  </section>
+
+  <section class="view" id="v-cal">
+    <div class="card glass">
+      <div class="calh"><button class="ico" id="c-prev">‹</button><div style="text-align:center"><b id="c-title"></b><small id="c-hij"></small></div><button class="ico" id="c-next">›</button></div>
+      <div class="cgrid" id="c-grid"></div>
+    </div>
+    <div class="sec"><span id="c-day"></span><button class="btn sm" id="c-today" data-t="todayBtn"></button></div>
+    <div id="c-list"></div>
+    <button class="btn pri big" style="width:100%;margin-top:4px" id="c-add" data-t="addHere"></button>
   </section>
 
   <section class="view" id="v-meals">
@@ -255,8 +276,9 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 
 <nav><div class="navin glass blur">
   <button class="nb on" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 2.8v3.4M16 2.8v3.4M3.5 9.5h17M8.5 14l2.2 2.2 4.6-4.6"/></svg><span data-t="today"></span></button>
-  <button class="nb" data-v="meals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3v7a2 2 0 0 0 4 0V3M8 10v11M17 21V3c-2 1.5-3 4-3 7v3h3"/></svg><span data-t="meals"></span></button>
+  <button class="nb" data-v="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 2.8v3.4M16 2.8v3.4M3.5 9.5h17"/><circle cx="8.5" cy="13.5" r=".9" fill="currentColor"/><circle cx="12" cy="13.5" r=".9" fill="currentColor"/><circle cx="15.5" cy="13.5" r=".9" fill="currentColor"/><circle cx="8.5" cy="17" r=".9" fill="currentColor"/><circle cx="12" cy="17" r=".9" fill="currentColor"/></svg><span data-t="cal"></span></button>
   <button class="fab" id="fab" aria-label="+">+</button>
+  <button class="nb" data-v="meals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3v7a2 2 0 0 0 4 0V3M8 10v11M17 21V3c-2 1.5-3 4-3 7v3h3"/></svg><span data-t="meals"></span></button>
   <button class="nb" data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-t="settings"></span></button>
 </div></nav>
 
@@ -301,7 +323,7 @@ off:'متوقفة',doneT:'منجزة',nextT:'التالية',missed:'فاتت',c
 newTask:'مهمة جديدة',editTask:'تعديل المهمة',fTitle:'عنوان المهمة',fTitlePh:'مثال: مراجعة المجلس',fTime:'الوقت',fVib:'الاهتزاز',v_none:'بدون',v_soft:'خفيف',v_strong:'قوي',v_long:'متواصل',fNote:'تفاصيل (اختياري)',fSound:'النغمة',test:'▶︎ تجربة',fVoice:'النص المنطوق',fVoicePh:'يلا قوم، رتّب أمورك',fRep:'تكرار الصوت',r_once:'مرة واحدة',r_3:'3 مرات',r_5:'5 مرات',r_until:'حتى أغلقه',fDur:'مدة الصوت',d0:'بلا حد',d15:'15 ثانية',d30:'30 ثانية',d60:'دقيقة',d120:'دقيقتان',fDays:'الأيام',fDaysHint:'(بدون تحديد = كل يوم)',fMeal:'ربط بقائمة وجبات',none:'بدون',on:'مفعّلة',save:'حفظ',del:'حذف',needTitle:'اكتب عنوان المهمة',saved:'تم الحفظ ✓',delQ:'حذف هذه المهمة؟',yes:'نعم',cancel:'إلغاء',
 nOn:'مفعّلة ✓',nDen:'مرفوضة — فعّلها من إعدادات المتصفح',nNa:'غير مدعومة على هذا الجهاز',nOff:'غير مفعّلة',
 badCode:'الرمز غير صحيح',replaceQ:'ستُستبدل قائمتك الحالية بمهامك الخاصة. متابعة؟',loaded:'تم تحميل مهامك ✓',imported:'تم الاستيراد ✓',badFile:'ملف غير صالح',clrQ:'مسح كل المهام؟',snoozed:'غفوة 5 دقائق ⏱',alert:'تنبيه',
-s_bird:'عصفور يغرد',s_fire:'إنذار حريق',s_wake:'نفير الاستيقاظ',s_voice:'صوت منطوق',s_chime:'جرس هادئ',s_digital:'تنبيه رقمي',s_harp:'هارب ناعم',s_nasheed:'موسيقى الليلة',am:'ص',pm:'م',h:'س',m:'د',fRec:'متى تتكرر؟',rc_daily:'كل يوم',rc_week:'أيام محددة من الأسبوع',rc_once:'تاريخ واحد فقط (موعد)',rc_month:'شهريًا في يوم معيّن',rc_year:'سنويًا (مناسبة)',fDate:'التاريخ',fMday:'يوم الشهر',upcoming:'المواعيد والمناسبات القادمة',tagMonth:'شهري',tagYear:'سنوي',inDays:'بعد {n} يوم',tomorrow:'غدًا',needDate:'اختر التاريخ',needDay:'اختر يومًا واحدًا على الأقل',pastDate:'تنبيه: هذا الموعد مضى وقته',everyMonth:'كل شهر يوم {n}'},
+s_bird:'عصفور يغرد',s_fire:'إنذار حريق',s_wake:'نفير الاستيقاظ',s_voice:'صوت منطوق',s_chime:'جرس هادئ',s_digital:'تنبيه رقمي',s_harp:'هارب ناعم',s_nasheed:'موسيقى الليلة',am:'ص',pm:'م',h:'س',m:'د',cal:'التقويم',addHere:'＋ موعد أو مناسبة في هذا اليوم',noItems:'لا مواعيد في هذا اليوم',plusDaily:'بالإضافة إلى {n} مهام يومية متكررة',todayBtn:'اليوم',fRec:'متى تتكرر؟',rc_daily:'كل يوم',rc_week:'أيام محددة من الأسبوع',rc_once:'تاريخ واحد فقط (موعد)',rc_month:'شهريًا في يوم معيّن',rc_year:'سنويًا (مناسبة)',fDate:'التاريخ',fMday:'يوم الشهر',upcoming:'المواعيد والمناسبات القادمة',tagMonth:'شهري',tagYear:'سنوي',inDays:'بعد {n} يوم',tomorrow:'غدًا',needDate:'اختر التاريخ',needDay:'اختر يومًا واحدًا على الأقل',pastDate:'تنبيه: هذا الموعد مضى وقته',everyMonth:'كل شهر يوم {n}'},
 en:{app:'My Tasks',today:'Today',meals:'Meals',settings:'Settings',sched:"Today's schedule",b:'Breakfast',l:'Lunch',d:'Dinner',search:'Search a dish or ingredient…',suggest:'🎲 Suggest',lang:'Language',alerts:'Alerts',notif:'Notifications',vol:'Volume',enable:'Enable',
 tonesT:'🔔 App alarm tones',tonesHint:"Your app's own tones. Listen, then download them and set them as your phone alarms' sound instead of the device tone, so they ring even when the app is closed.",
 how1:'Download the tone with ⬇️',how2:'Open the Clock app and tap the alarm',how3:'Tap "Sound", then "Add" or "My sounds", and pick the tone',
@@ -314,7 +336,7 @@ off:'Off',doneT:'Done',nextT:'Next',missed:'Missed',choose:"🍽️ Pick today's
 newTask:'New task',editTask:'Edit task',fTitle:'Task title',fTitlePh:'e.g. Check the majlis',fTime:'Time',fVib:'Vibration',v_none:'None',v_soft:'Light',v_strong:'Strong',v_long:'Continuous',fNote:'Details (optional)',fSound:'Tone',test:'▶︎ Test',fVoice:'Spoken text',fVoicePh:'Get up, sort things out',fRep:'Sound repeat',r_once:'Once',r_3:'3 times',r_5:'5 times',r_until:'Until I stop it',fDur:'Sound length',d0:'No limit',d15:'15 sec',d30:'30 sec',d60:'1 min',d120:'2 min',fDays:'Days',fDaysHint:'(none = every day)',fMeal:'Link a meal list',none:'None',on:'Enabled',save:'Save',del:'Delete',needTitle:'Write a task title',saved:'Saved ✓',delQ:'Delete this task?',yes:'Yes',cancel:'Cancel',
 nOn:'On ✓',nDen:'Blocked — allow it in browser settings',nNa:'Not supported on this device',nOff:'Off',
 badCode:'Wrong code',replaceQ:'Your current list will be replaced with your own tasks. Continue?',loaded:'Your tasks are loaded ✓',imported:'Imported ✓',badFile:'Invalid file',clrQ:'Clear all tasks?',snoozed:'Snoozed 5 minutes ⏱',alert:'Alert',
-s_bird:'Bird song',s_fire:'Fire alarm',s_wake:'Wake-up fanfare',s_voice:'Spoken voice',s_chime:'Soft bell',s_digital:'Digital beep',s_harp:'Gentle harp',s_nasheed:"Tonight's music",am:'AM',pm:'PM',h:'h',m:'m',fRec:'When does it repeat?',rc_daily:'Every day',rc_week:'Specific weekdays',rc_once:'One date only (appointment)',rc_month:'Monthly on a set day',rc_year:'Yearly (occasion)',fDate:'Date',fMday:'Day of month',upcoming:'Upcoming appointments & occasions',tagMonth:'Monthly',tagYear:'Yearly',inDays:'in {n} days',tomorrow:'Tomorrow',needDate:'Pick a date',needDay:'Pick at least one day',pastDate:'Note: this appointment is already past',everyMonth:'Every month on day {n}'}
+s_bird:'Bird song',s_fire:'Fire alarm',s_wake:'Wake-up fanfare',s_voice:'Spoken voice',s_chime:'Soft bell',s_digital:'Digital beep',s_harp:'Gentle harp',s_nasheed:"Tonight's music",am:'AM',pm:'PM',h:'h',m:'m',cal:'Calendar',addHere:'＋ Appointment or occasion on this day',noItems:'No appointments this day',plusDaily:'Plus {n} recurring daily tasks',todayBtn:'Today',fRec:'When does it repeat?',rc_daily:'Every day',rc_week:'Specific weekdays',rc_once:'One date only (appointment)',rc_month:'Monthly on a set day',rc_year:'Yearly (occasion)',fDate:'Date',fMday:'Day of month',upcoming:'Upcoming appointments & occasions',tagMonth:'Monthly',tagYear:'Yearly',inDays:'in {n} days',tomorrow:'Tomorrow',needDate:'Pick a date',needDay:'Pick at least one day',pastDate:'Note: this appointment is already past',everyMonth:'Every month on day {n}'}
 };
 const tr=(k,o)=>{let s=(TX[set.lang]||TX.ar)[k];if(s==null)s=TX.ar[k]??k;if(o)for(const x in o)s=s.split('{'+x+'}').join(o[x]);return s};
 const DAYS={ar:['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']};
@@ -601,6 +623,28 @@ function renderUpcoming(){
   if(!U.length){el.innerHTML='';return}
   el.innerHTML='<div class="sec" style="margin-top:22px"><span>'+tr('upcoming')+'</span><span>'+U.length+'</span></div>'+U.map(({t,i,cal})=>'<div class="task glass st-later" data-id="'+t.id+'"><div class="chk" style="border-color:rgba(233,196,106,.45);color:var(--gold);font-size:12px;font-weight:700">'+(i===1?'1':i)+'</div><div class="tbody"><div class="ttime"><span>'+fmtDate(cal)+'</span><span class="num">'+t12(t.time)+'</span>'+recTag(t).replace(/📅[^<]*/,'📅')+'</div><div class="ttitle">'+esc(t.title)+'</div><div class="tnote">'+(i===1?tr('tomorrow'):tr('inDays',{n:i}))+(t.note?' · '+esc(t.note):'')+'</div></div><button class="ico" data-act="edit">⋯</button></div>').join('');
 }
+/* ========= التقويم ========= */
+let calSel=null,calM=null;
+const occursCal=(t,D)=>occurs(t,mins(t.time)<DAY_START?addD(D,-1):D);
+function renderCal(){
+  const today=ymd(new Date());calSel=calSel||today;if(!calM)calM=calSel.slice(0,7);
+  const [Y,M]=calM.split('-').map(Number),first=new Date(Y,M-1,1),loc=EN()?'en-GB':'ar-u-nu-latn';
+  $('#c-title').textContent=new Intl.DateTimeFormat(loc,{month:'long',year:'numeric'}).format(first);
+  try{$('#c-hij').textContent=new Intl.DateTimeFormat((EN()?'en':'ar')+'-u-ca-islamic-umalqura-nu-latn',{month:'long',year:'numeric'}).format(new Date(Y,M-1,15))}catch(e){}
+  const ws=EN()?0:6,off=(first.getDay()-ws+7)%7,start=new Date(Y,M-1,1-off),wd=DAYS[set.lang];
+  let h='';for(let i=0;i<7;i++)h+='<div class="wd">'+wd[(ws+i)%7]+'</div>';
+  const sp=tasks.filter(t=>t.on!==false&&['once','month','year'].includes(recOf(t)));
+  for(let i=0;i<42;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);const k=ymd(d);
+    const dots=sp.filter(t=>occursCal(t,k)).slice(0,3).map(t=>'<s class="'+({year:'y',month:'m'}[recOf(t)]||'')+'"></s>').join('');
+    h+='<button class="cd'+(d.getMonth()!==M-1?' out':'')+(k===today?' td':'')+(k===calSel?' sel':'')+'" data-k="'+k+'">'+d.getDate()+(dots?'<i>'+dots+'</i>':'')+'</button>';
+    if(i===34&&new Date(start.getTime()+35*864e5).getMonth()!==M-1)break;
+  }
+  $('#c-grid').innerHTML=h;
+  $('#c-day').textContent=fmtDate(calSel);
+  const items=sp.filter(t=>occursCal(t,calSel)).sort((a,b)=>mins(a.time)-mins(b.time)),daily=tasks.filter(t=>t.on!==false&&!['once','month','year'].includes(recOf(t))&&occursCal(t,calSel)).length;
+  $('#c-list').innerHTML=(items.length?items.map(t=>'<div class="task glass st-later" data-id="'+t.id+'"><div class="chk" style="border-color:rgba(233,196,106,.45);color:var(--gold)">'+sndEm(t.sound)+'</div><div class="tbody"><div class="ttime"><span class="num">'+t12(t.time)+'</span>'+recTag(t).replace(/📅[^<]*/,'📅')+'</div><div class="ttitle">'+esc(t.title)+'</div>'+(t.note?'<div class="tnote">'+esc(t.note)+'</div>':'')+'</div><button class="ico">⋯</button></div>').join(''):'<div class="empty">'+tr('noItems')+'</div>')+(daily?'<div class="hint" style="text-align:center">'+tr('plusDaily',{n:daily})+'</div>':'');
+}
 function renderClock(){const d=new Date();$('#clock').innerHTML=pad(d.getHours())+':'+pad(d.getMinutes())+'<small>'+pad(d.getSeconds())+'</small>'}
 function renderHeader(){const d=new Date(),h=d.getHours();$('#hello').textContent=tr(h>=5&&h<12?'morning':h>=12&&h<18?'afternoon':'evening');$('#date').textContent=fmtG.format(d)+(fmtH?' · '+fmtH.format(d):'')}
 function renderChips(){
@@ -815,7 +859,8 @@ function markDone(id,force){const dk=lday(),a=doneMap[dk]=doneMap[dk]||[],i=a.in
 let curView='today',mealType='b';
 function go(v,m){
   curView=v;$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('.nb').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  $('#fab').style.visibility=v==='today'?'visible':'hidden';
+  $('#fab').style.visibility=v==='today'||v==='cal'?'visible':'hidden';
+  if(v==='cal')renderCal();
   if(v==='meals'){if(m)mealType=m;renderMeals()}
   if(v==='set')renderSettings();
   if(v==='today')renderToday();
@@ -843,9 +888,9 @@ function ask(m,yes){sheet('<h3>'+esc(m)+'</h3><div class="row"><button class="bt
 let tT;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2200)}
 
 /* ========= محرر المهمة ========= */
-function openEditor(id){
+function openEditor(id,pre){
   const ex=id&&tasks.find(x=>x.id===id),d=new Date();d.setMinutes(d.getMinutes()+5);
-  const t=ex?{...ex}:{id:uid(),title:'',time:pad(d.getHours())+':'+pad(d.getMinutes()),note:'',sound:'bird',voice:'',repeat:'until',dur:0,vib:'soft',days:[],meal:'',on:true};
+  const t=ex?{...ex}:Object.assign({id:uid(),title:'',time:pad(d.getHours())+':'+pad(d.getMinutes()),note:'',sound:'bird',voice:'',repeat:'until',dur:0,vib:'soft',days:[],meal:'',on:true},pre||{});
   const op=(v,l,s)=>'<option value="'+v+'"'+(String(s)===String(v)?' selected':'')+'>'+l+'</option>',rec=recOf(t);
   sheet('<h3>'+tr(ex?'editTask':'newTask')+'</h3>'+
   '<label class="f">'+tr('fTitle')+'<input class="inp" id="f-title" value="'+esc(t.title)+'" placeholder="'+tr('fTitlePh')+'"></label>'+
@@ -873,9 +918,9 @@ function openEditor(id){
     const n={id:t.id,title,time,note:$('#f-note').value.trim(),sound:$('#f-sound').value,voice:$('#f-voice').value.trim(),repeat:$('#f-rep').value,dur:+$('#f-dur').value,vib:$('#f-vib').value,rec,days:rec==='week'?days:[],date:rec==='once'||rec==='year'?date:'',mday:rec==='month'?+$('#f-mday').value:0,meal:$('#f-meal').value,on:$('#f-on').checked};
     if(ex&&(ex.time!==time||ex.date!==date)){const f=fired[lday()];if(f)delete f[t.id]}
     if(ex)tasks[tasks.indexOf(ex)]=n;else tasks.push(n);
-    save();closeSheet();renderToday();toast(tr('saved'));
+    save();closeSheet();renderToday();if(curView==='cal'){calSel=n.date&&n.rec==='once'?n.date:calSel;renderCal()}toast(tr('saved'));
   };
-  if(ex)$('#f-del').onclick=()=>ask(tr('delQ'),()=>{tasks=tasks.filter(x=>x.id!==t.id);save();renderToday()});
+  if(ex)$('#f-del').onclick=()=>ask(tr('delQ'),()=>{tasks=tasks.filter(x=>x.id!==t.id);save();renderToday();if(curView==='cal')renderCal()});
 }
 
 /* ========= الإعدادات ========= */
@@ -898,7 +943,13 @@ function renderSettings(){
 document.addEventListener('pointerdown',()=>{const was=AC&&AC.state==='running';ac();if(!was)setTimeout(renderChips,150)},{passive:true});
 $('#chips').addEventListener('click',e=>{if(e.target.id==='unlock'){ac();SYN.chime(AC.currentTime+.03);setTimeout(renderChips,200)}});
 $$('.nb').forEach(b=>b.onclick=()=>go(b.dataset.v));
-$('#fab').onclick=()=>openEditor();
+$('#fab').onclick=()=>curView==='cal'?openEditor(null,{rec:'once',date:calSel,time:'09:00'}):openEditor();
+$('#c-grid').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;calSel=b.dataset.k;if(calSel.slice(0,7)!==calM)calM=calSel.slice(0,7);renderCal()};
+const mv=n=>{const[Y,M]=calM.split('-').map(Number),d=new Date(Y,M-1+n,1);calM=d.getFullYear()+'-'+pad(d.getMonth()+1);renderCal()};
+$('#c-prev').onclick=()=>mv(EN()?-1:-1);$('#c-next').onclick=()=>mv(1);
+$('#c-today').onclick=()=>{calSel=ymd(new Date());calM=calSel.slice(0,7);renderCal()};
+$('#c-add').onclick=()=>openEditor(null,{rec:'once',date:calSel,time:'09:00'});
+$('#c-list').onclick=e=>{const c=e.target.closest('.task');if(c)openEditor(c.dataset.id)};
 $('#upc').addEventListener('click',e=>{const c=e.target.closest('.task');if(c)openEditor(c.dataset.id)});
 $('#list').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'),c=e.target.closest('.task');if(!c)return;const id=c.dataset.id;
@@ -937,7 +988,7 @@ if('speechSynthesis'in window){speechSynthesis.getVoices();speechSynthesis.onvoi
 applyLang();renderClock();renderToday();checkDue();
 let lastMin=new Date().getMinutes();
 setInterval(()=>{renderClock();const m=new Date().getMinutes();if(m!==lastMin){lastMin=m;renderHeader();if(curView==='today')renderToday()}checkDue()},1000);
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker'in navigator&&location.protocol.startsWith('http')){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}))}
 </script>
 </body>
 </html>
