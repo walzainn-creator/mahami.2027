@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06070c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>مهامي — منظم اليوم</title>
+<meta name="claude:search" content="تطبيق مهام يومية بتنبيهات ونغمات خاصة مثل صوت العصفور وإنذار الحريق وصوت منطوق، مع اهتزاز وغفوة. لوحة زجاجية على خلفية داكنة تعرض المهمة القادمة والعد التنازلي. فيه قوائم فطور وغداء وعشاء سريعة بالمكونات والخطوات، وألحان ليلية هادئة. منظم يوم ومنبّه ومخطط مهام.">
+<style>
+:root{--txt:#eef1f8;--mut:#98a1b6;--dim:#5d6578;--line:rgba(255,255,255,.11);--gold:#e9c46a;--acc:#7cc4ff;--ok:#5ee6a8;--warn:#ffb36b;--bad:#ff6b7a;--r:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{background:#06070c;color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;font-size:15px;line-height:1.5;overscroll-behavior:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 45% at 85% 0%,rgba(70,100,220,.28),transparent 70%),radial-gradient(55% 40% at 0% 100%,rgba(150,70,210,.22),transparent 70%),radial-gradient(40% 30% at 20% 30%,rgba(40,170,170,.10),transparent 70%),#06070c}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.glass{background:linear-gradient(150deg,rgba(255,255,255,.085),rgba(255,255,255,.025));border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07)}
+.blur{-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
+#app{max-width:560px;margin:auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 96px)}
+
+/* splash */
+#splash{position:fixed;inset:0;z-index:99;background:#06070c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;animation:sOut .3s .55s forwards}
+#splash img{width:84px;height:84px;border-radius:22px;box-shadow:0 0 40px rgba(233,196,106,.25)}
+#splash h1{font-size:26px;font-weight:800}
+#splash .sigwrap{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 34px)}
+@keyframes sOut{to{opacity:0;visibility:hidden}}
+
+/* signature */
+.sigwrap{text-align:center;margin:26px 0 6px}
+.sig{display:inline-block;font-weight:800;font-size:11.5px;letter-spacing:.24em;direction:ltr;background:linear-gradient(90deg,#8a6a1f,#f7e08a,#c9962b,#fff4c8,#8a6a1f);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3.6s linear infinite}
+.sigar{font-size:11px;color:var(--dim);margin-top:3px}
+@keyframes shine{to{background-position:-260% 0}}
+
+/* header */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:14px}
+.clock{font-size:46px;font-weight:200;letter-spacing:-1px;line-height:1}
+.clock small{font-size:17px;color:var(--mut);font-weight:400;margin-inline-start:4px}
+.hello{font-size:15px;font-weight:700}
+.date{font-size:12.5px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{font-size:12.5px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--mut)}
+.chip.warn{color:#ffd59a;border-color:rgba(255,179,107,.35);background:rgba(255,179,107,.08);animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.55}}
+
+/* hero */
+.hero{display:flex;gap:16px;align-items:center;padding:18px;margin-bottom:18px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(130deg,rgba(124,196,255,.55),transparent 40%,transparent 60%,rgba(233,196,106,.45));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.ring{position:relative;width:74px;height:74px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700}
+.lbl{font-size:12px;color:var(--acc);font-weight:700;letter-spacing:.02em}
+.htitle{font-size:19px;font-weight:800;line-height:1.35;margin:2px 0 4px}
+.hsub{font-size:13px;color:var(--mut)}
+.hsub .cd{color:var(--gold);font-weight:700}
+
+/* list */
+.sec{display:flex;justify-content:space-between;align-items:center;margin:0 4px 10px;font-size:13px;color:var(--mut);font-weight:700}
+.task{display:flex;align-items:center;gap:12px;padding:13px 14px;margin-bottom:10px;transition:transform .12s,opacity .2s}
+.task:active{transform:scale(.985)}
+.chk{flex:none;width:30px;height:30px;border-radius:50%;border:1.6px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;font-size:15px;color:transparent;transition:.15s}
+.tbody{flex:1;min-width:0}
+.ttime{font-size:12.5px;color:var(--mut);display:flex;gap:8px;align-items:center}
+.ttitle{font-size:15.5px;font-weight:700;line-height:1.4}
+.tnote{font-size:12.5px;color:var(--mut)}
+.tag{font-size:11px;padding:1px 8px;border-radius:99px;background:rgba(255,255,255,.07)}
+.ico{flex:none;width:34px;height:34px;border-radius:12px;color:var(--mut);font-size:20px;line-height:1}
+.mealbtn{margin-top:7px;font-size:12.5px;padding:5px 11px;border-radius:99px;background:rgba(233,196,106,.12);color:var(--gold);border:1px solid rgba(233,196,106,.3)}
+.st-next{border-color:rgba(124,196,255,.45);background:linear-gradient(150deg,rgba(124,196,255,.14),rgba(255,255,255,.03))}
+.st-next .tag{background:rgba(124,196,255,.2);color:var(--acc)}
+.st-past .ttitle{color:#c9cfdb}.st-past .tag{background:rgba(255,179,107,.15);color:var(--warn)}
+.st-done{opacity:.5}.st-done .ttitle{text-decoration:line-through}
+.st-done .chk{background:var(--ok);border-color:var(--ok);color:#06231a}
+.st-off{opacity:.35}
+.empty{text-align:center;padding:34px 20px;color:var(--mut)}
+.empty b{display:block;color:var(--txt);font-size:17px;margin:8px 0 4px}
+
+/* nav */
+nav{position:fixed;inset-inline:0;bottom:0;z-index:20;padding:0 16px calc(env(safe-area-inset-bottom) + 12px);pointer-events:none}
+.navin{max-width:528px;margin:auto;display:flex;align-items:center;gap:6px;padding:7px;border-radius:24px;pointer-events:auto;background:rgba(18,20,30,.72)}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 0;border-radius:17px;font-size:11.5px;color:var(--mut)}
+.nb svg{width:22px;height:22px}
+.nb.on{color:var(--txt);background:rgba(255,255,255,.09)}
+.fab{flex:none;width:52px;height:52px;border-radius:18px;background:linear-gradient(140deg,#f3d98d,#c9962b);color:#1d1503;font-size:30px;font-weight:300;box-shadow:0 6px 22px rgba(233,196,106,.35)}
+.view{display:none}.view.on{display:block;animation:vin .18s ease-out}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}}
+
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-weight:700;font-size:14px;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:linear-gradient(140deg,#f3d98d,#c9962b);color:#1d1503;border:0}
+.btn.danger{color:var(--bad);border-color:rgba(255,107,122,.35)}
+.btn.ghost{background:none}
+.btn.sm{padding:7px 12px;font-size:13px}
+.btn.big{padding:15px 18px;font-size:16px}
+.inp,select,input[type=time]{width:100%;padding:11px 13px;border-radius:13px;background:rgba(255,255,255,.06);border:1px solid var(--line);outline:none}
+.inp:focus,select:focus,input[type=time]:focus{border-color:rgba(124,196,255,.6)}
+select option{background:#151826}
+input[type=time]{direction:ltr;color-scheme:dark}
+.row{display:flex;gap:8px;align-items:center}
+.row>.inp,.row>select{flex:1}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label.f{display:block;font-size:12.5px;color:var(--mut);margin-bottom:11px}
+label.f>input,label.f>select,label.f>.row{margin-top:5px}
+.hint{font-size:12.5px;color:var(--mut);margin:-2px 0 10px}
+
+/* meals */
+.seg{display:flex;padding:5px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;padding:9px 0;border-radius:15px;font-weight:700;color:var(--mut)}
+.seg button small{font-weight:400;opacity:.7}
+.seg button.on{background:rgba(255,255,255,.1);color:var(--txt)}
+.pick{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:12px 0}
+.pick .em{font-size:30px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.meal{text-align:start;padding:13px;display:flex;flex-direction:column;gap:2px;min-height:104px}
+.meal .em{font-size:28px;line-height:1.2}
+.meal b{font-size:14px;line-height:1.35}
+.meal small{color:var(--mut);font-size:12px}
+.meal.sel{border-color:rgba(233,196,106,.6);background:linear-gradient(150deg,rgba(233,196,106,.16),rgba(255,255,255,.03))}
+.ing{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.ing span{font-size:13px;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+ol.steps{padding-inline-start:0;list-style:none;counter-reset:s;margin-bottom:16px}
+ol.steps li{counter-increment:s;position:relative;padding:8px 40px 8px 0;font-size:14.5px;border-bottom:1px dashed var(--line)}
+ol.steps li::before{content:counter(s);position:absolute;right:0;top:8px;width:27px;height:27px;border-radius:50%;background:rgba(124,196,255,.15);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+
+/* settings */
+.card{padding:16px;margin-bottom:12px}
+.card h3{font-size:15px;margin-bottom:10px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.srow:last-child{border:0}
+.srow small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+.srow.col{flex-direction:column;align-items:stretch}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.tg{position:relative;width:48px;height:28px;flex:none}
+.tg input{opacity:0;position:absolute;inset:0;z-index:1;cursor:pointer}
+.tg i{position:absolute;inset:0;border-radius:99px;background:rgba(255,255,255,.14);transition:.2s}
+.tg i::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.tg input:checked+i{background:var(--ok)}
+.tg input:checked+i::after{right:23px}
+.alist>div{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.alist>div span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.days{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 12px}
+.days button{padding:6px 10px;border-radius:11px;font-size:12.5px;border:1px solid var(--line);color:var(--mut)}
+.days button.on{background:rgba(124,196,255,.18);border-color:rgba(124,196,255,.5);color:var(--txt)}
+.about{font-size:13px;color:var(--mut);text-align:center}
+.about a{color:var(--gold);text-decoration:none;font-weight:700}
+
+/* sheet */
+#sheet{position:fixed;inset:0;z-index:40;display:none}
+#sheet.on{display:block}
+#sheet .bg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+#sheet .pan{position:absolute;inset-inline:0;bottom:0;max-width:560px;margin:auto;max-height:90vh;overflow:auto;padding:10px 18px calc(env(safe-area-inset-bottom) + 20px);border-radius:26px 26px 0 0;background:rgba(20,22,33,.94);border:1px solid var(--line);border-bottom:0;animation:up .2s ease-out}
+#sheet .grab{width:40px;height:5px;border-radius:9px;background:rgba(255,255,255,.2);margin:0 auto 12px}
+#sheet h3{font-size:18px;margin-bottom:12px}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+
+/* alarm */
+#alarm{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(70% 50% at 50% 35%,rgba(124,196,255,.22),rgba(6,7,12,.96))}
+#alarm.on{display:flex}
+.abox{width:100%;max-width:420px;padding:28px 20px 20px;text-align:center}
+.pulse{width:108px;height:108px;margin:0 auto 16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:50px;background:rgba(255,255,255,.07);border:1px solid var(--line);animation:pl 1.3s ease-out infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(233,196,106,.55)}100%{box-shadow:0 0 0 34px rgba(233,196,106,0)}}
+.atime{font-size:40px;font-weight:200}
+.atitle{font-size:22px;font-weight:800;margin:4px 0 4px;line-height:1.4}
+.anote{color:var(--mut);margin-bottom:20px}
+.abtns{display:grid;gap:9px}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:80;padding:10px 18px;border-radius:14px;background:rgba(30,33,46,.96);border:1px solid var(--line);font-size:14px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="splash">
+  <img src="icon-192.png" alt="">
+  <h1>مهامي</h1>
+  <div class="sigwrap"><div class="sig">DESIGNED BY WAIL ELZAIN</div></div>
+</div>
+<script>if(sessionStorage.getItem('mh_s'))document.getElementById('splash').remove();else sessionStorage.setItem('mh_s','1');</script>
+
+<div id="app">
+  <header class="top">
+    <div>
+      <div class="hello" id="hello">أهلًا</div>
+      <div class="date" id="date"></div>
+    </div>
+    <div class="clock num" id="clock">--:--</div>
+  </header>
+  <div class="chips" id="chips"></div>
+
+  <!-- اليوم -->
+  <section class="view on" id="v-today">
+    <div class="hero glass blur" id="hero"></div>
+    <div class="sec"><span>جدول اليوم</span><span id="cnt"></span></div>
+    <div id="list"></div>
+    <div class="sigwrap"><div class="sig">DESIGNED BY WAIL ELZAIN</div><div class="sigar">تصميم Wail Elzain</div></div>
+  </section>
+
+  <!-- الوجبات -->
+  <section class="view" id="v-meals">
+    <div class="seg glass" id="seg">
+      <button data-m="b">فطور <small>40</small></button>
+      <button data-m="l">غداء <small>30</small></button>
+      <button data-m="d">عشاء <small>30</small></button>
+    </div>
+    <div class="row"><input class="inp" id="msearch" placeholder="ابحث عن صنف أو مكوّن…"><button class="btn" id="mrand">🎲 اقترح</button></div>
+    <div class="pick glass" id="mpick"></div>
+    <div class="grid" id="mgrid"></div>
+  </section>
+
+  <!-- الإعدادات -->
+  <section class="view" id="v-set">
+    <div class="card glass">
+      <h3>التنبيهات</h3>
+      <div class="srow"><div><b>الإشعارات</b><small id="nstat"></small></div><button class="btn sm" id="s-notif">تفعيل</button></div>
+      <div class="srow col"><b>مستوى الصوت</b><input type="range" id="s-vol" min="0.1" max="1" step="0.05"></div>
+    </div>
+    <div class="card glass"><h3>تجربة النغمات</h3><div class="chips" id="s-tones" style="margin:0"></div></div>
+    <div class="card glass">
+      <h3>🎵 أناشيد منتصف الليل</h3>
+      <p class="hint">سبعة ألحان مؤلَّفة خصيصًا للتطبيق، كل ليلة لحن مختلف لمدة 30 ثانية. اضغط لتسمع أيًّا منها.</p>
+      <div class="chips" id="s-nash" style="margin:0"></div>
+    </div>
+    <div class="card glass">
+      <h3>المالك</h3>
+      <div class="row"><input class="inp" id="s-code" placeholder="رمز المالك" autocomplete="off"><button class="btn" id="s-codeb">تحميل مهامي</button></div>
+    </div>
+    <div class="card glass">
+      <h3>نسخة احتياطية</h3>
+      <div class="row" style="flex-wrap:wrap"><button class="btn" id="s-exp">⬇️ تصدير</button><label class="btn">⬆️ استيراد<input type="file" accept=".json,application/json" hidden id="s-imp"></label><button class="btn danger" id="s-clr">مسح المهام</button></div>
+    </div>
+    <div class="card glass about">لطلب تصميم تطبيق خاص بك<br><a href="https://wa.me/96894705916" target="_blank" rel="noopener">واتساب: ‎+968 94705916</a></div>
+    <div class="sigwrap"><div class="sig">DESIGNED BY WAIL ELZAIN</div><div class="sigar">تصميم Wail Elzain</div></div>
+  </section>
+</div>
+
+<nav><div class="navin glass blur">
+  <button class="nb on" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 2.8v3.4M16 2.8v3.4M3.5 9.5h17M8.5 14l2.2 2.2 4.6-4.6"/></svg>اليوم</button>
+  <button class="nb" data-v="meals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3v7a2 2 0 0 0 4 0V3M8 10v11M17 21V3c-2 1.5-3 4-3 7v3h3"/></svg>الوجبات</button>
+  <button class="fab" id="fab" aria-label="مهمة جديدة">+</button>
+  <button class="nb" data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>الإعدادات</button>
+</div></nav>
+
+<div id="sheet"><div class="bg"></div><div class="pan"><div class="grab"></div><div id="sheetc"></div></div></div>
+
+<div id="alarm"><div class="abox glass blur">
+  <div class="pulse"><span id="a-em">🐦</span></div>
+  <div class="atime num" id="a-time"></div>
+  <div class="atitle" id="a-title"></div>
+  <div class="anote" id="a-note"></div>
+  <div class="abtns">
+    <button class="btn pri big" data-a="done">✓ تم الإنجاز</button>
+    <button class="btn" data-a="meal" id="a-meal">🍽️ اختر من القائمة</button>
+    <div class="row2"><button class="btn" data-a="snooze">⏱ غفوة 5 د</button><button class="btn" data-a="stop">إيقاف</button></div>
+  </div>
+</div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ========= أدوات ========= */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const LS={g(k,d){try{const v=localStorage.getItem('mh_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem('mh_'+k,JSON.stringify(v))}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const DAY_START=300; // اليوم يبدأ 5:00 فجرًا حتى تبقى مهام منتصف الليل ضمن نفس اليوم
+const OWNER_CODES=['wail2026','وائل2026'];
+const DAYS=['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+const SOUNDS=[['bird','عصفور يغرد','🐦'],['fire','إنذار حريق','🚨'],['voice','صوت منطوق','🗣️'],['chime','جرس هادئ','🔔'],['digital','تنبيه رقمي','⏰'],['harp','هارب ناعم','🎼'],['nasheed','أنشودة اليوم','🎵']];
+const VIB={none:0,soft:[180,120,180],strong:[500,150,500,150,500],long:[1200,300,1200,300]};
+const MEALN={b:'فطور',l:'غداء',d:'عشاء'};
+
+/* ========= مهام المالك ========= */
+const WAIL=[
+ ['07:30','إنذار الاستيقاظ','حان وقت النهوض','fire','until','long',0,'',''],
+ ['07:40','يلا قوم رتّب أمورك','','voice','3','strong',0,'','يلا قوم، رتّب أمورك'],
+ ['08:00','يلا قوم!','','voice','until','strong',0,'','يلا قوم، يلا قوم، يلا قوم'],
+ ['08:00','مراجعة المجلس والإضاءة والملحقات','الجولة الصباحية','bird','until','soft',0,'',''],
+ ['09:30','راجع المجلس مرة أخرى','ربما يحتاج مراجعة','bird','until','soft',0,'',''],
+ ['10:00','هل فطرت؟','اختر فطورك من 40 صنفًا سريعًا','bird','until','soft',0,'b',''],
+ ['11:00','أغلق المجلس','','bird','until','soft',0,'',''],
+ ['15:00','وقت الغداء','أصناف سريعة التحضير','bird','until','soft',0,'l',''],
+ ['18:00','أشعل الأضواء وراجع المولد لرفع الماء','','bird','until','soft',0,'',''],
+ ['22:00','أغلق المولد','','bird','until','soft',0,'',''],
+ ['22:00','هل تعشيت؟','30 صنفًا خفيفًا','bird','until','soft',0,'d',''],
+ ['22:40','افتح الكمبيوتر ولخّص مبيعات اليوم','المواقف + المغسلة','bird','until','soft',0,'',''],
+ ['23:30','لخّص حساب المطعم','','bird','until','soft',0,'',''],
+ ['00:00','أنشودة الليل','لتصفية الجو — لحن مختلف كل ليلة','nasheed','once','soft',30,'','']
+];
+
+/* ========= الوجبات: [الاسم، الرمز، الدقائق، المكونات، الخطوات] ========= */
+const MEALS={
+b:[["شكشوكة","🍳",10,"3 بيضات، 2 طماطم، بصلة صغيرة، فلفل أخضر، زيت زيتون، ملح وكمون","اقلِ البصل والفلفل بالزيت دقيقتين|أضف الطماطم المقطعة والملح والكمون واتركها 4 دقائق|اكسر البيض فوق الصلصة وغطِّ المقلاة حتى ينضج"],
+["بيض مسلوق مع جبن وخبز","🥚",10,"2 بيض، خبز، جبن أبيض، خيار، ملح وفلفل","ضع البيض في ماء مغلي 8 دقائق|قشّره بعد تبريده بماء بارد|قدّمه مع الجبن والخبز والخيار"],
+["أومليت بالخضار","🥘",8,"3 بيض، فلفل ملوّن، بصل أخضر، طماطم، ملح، زبدة","اخفق البيض مع الملح|قطّع الخضار صغيرًا وقلّبها بالزبدة دقيقة|اسكب البيض فوقها واطوِ الأومليت عند التماسك"],
+["فول بالزيت والليمون","🫘",7,"علبة فول، ثوم، ليمون، زيت زيتون، كمون، طماطم","سخّن الفول بمائه 3 دقائق|اهرسه قليلًا مع الثوم والكمون والليمون|زيّنه بالطماطم وزيت الزيتون"],
+["لبنة بالزعتر وزيت الزيتون","🫒",3,"لبنة، زيت زيتون، زعتر، زيتون، نعناع، خبز","افرد اللبنة في طبق|اسكب زيت الزيتون ورش الزعتر|قدّمها مع الزيتون والنعناع والخبز"],
+["مناقيش زعتر بالمقلاة","🫓",8,"خبز عربي أو تورتيلا، زعتر، زيت زيتون، سمسم","اخلط الزعتر بالزيت والسمسم|ادهن الخبز بالخليط|سخّنه في مقلاة مغطاة على نار هادئة 3 دقائق"],
+["شوفان بالحليب والموز والعسل","🥣",5,"نصف كوب شوفان، كوب حليب، موزة، عسل، قرفة","اغلِ الحليب مع الشوفان 3 دقائق مع التحريك|أضف القرفة|زيّنه بشرائح الموز والعسل"],
+["رقاق بالبيض والجبن","🧇",6,"خبز رقاق، بيضة، جبن كريمي أو شيدر","سخّن الرقاق على الصاج أو المقلاة|اكسر البيضة فوقه ووزّعها|أضف الجبن واطوِه عند النضج"],
+["بلاليط","🍝",15,"شعيرية، سكر، هيل، زعفران، ماء ورد، زبدة، 2 بيض","حمّص الشعيرية بالزبدة ثم اسلقها 5 دقائق وصفّها|أضف السكر والهيل والزعفران وماء الورد وقلّب|قدّمها مع أومليت رقيق فوقها"],
+["توست أفوكادو بالبيض","🥑",7,"خبز توست، أفوكادو، بيضة، ليمون، ملح، شطة","حمّص الخبز|اهرس الأفوكادو مع الليمون والملح وافرده عليه|ضع البيضة المقلية فوقه ورش الشطة"],
+["بانكيك سريع","🥞",12,"كوب دقيق، بيضة، كوب حليب، ملعقة سكر، ملعقة بيكنج باودر، عسل","اخلط المكونات حتى يصبح الخليط ناعمًا|اسكب مغرفة صغيرة في مقلاة مدهونة|اقلبه عند ظهور الفقاعات وقدّمه بالعسل"],
+["كساديا بالجبن","🌮",6,"تورتيلا، جبن موزاريلا، فلفل، زيتون","ضع الجبن والفلفل على نصف التورتيلا|اطوِها وسخّنها دقيقتين لكل جهة|قطّعها مثلثات"],
+["حلوم مشوي بالطماطم","🧀",6,"جبن حلوم، طماطم، زيت زيتون، زعتر، خبز","قطّع الحلوم شرائح|اشوِها في مقلاة بلا زيت حتى تتحمّر|قدّمها مع الطماطم والزعتر والخبز"],
+["زبادي بالفواكه والغرانولا","🍓",3,"زبادي، غرانولا، فراولة أو توت، عسل","ضع الزبادي في كوب|أضف الفواكه والغرانولا طبقات|زيّنه بالعسل"],
+["سموذي موز وتمر","🥤",4,"موزة، 4 تمرات منزوعة النوى، كوب حليب، ملعقة شوفان، ثلج","ضع المكونات في الخلاط|اخلط دقيقة حتى يصبح ناعمًا|قدّمه فورًا"],
+["تمر ولبن وقهوة","🌴",2,"تمر، لبن بارد، قهوة عربية","رتّب التمر في صحن|اسكب اللبن باردًا|قدّمه مع فنجان قهوة"],
+["بيض بالنقانق","🌭",8,"2 نقانق، 2 بيض، بصل، فلفل أسود","قطّع النقانق وحمّرها|أضف البصل دقيقة|اكسر البيض وقلّب حتى ينضج"],
+["حمص بالطحينة","🥣",5,"علبة حمص، طحينة، ليمون، ثوم، زيت زيتون، بابريكا","صفِّ الحمص واحتفظ بقليل من مائه|اخلطه في الخلاط مع الطحينة والليمون والثوم|زيّنه بالزيت والبابريكا"],
+["بيض بالبطاطس","🥔",12,"حبة بطاطس، 2 بيض، بصل، ملح، كركم","قطّع البطاطس مكعبات صغيرة واقلِها حتى تنضج|أضف البصل والكركم|اكسر البيض وقلّب"],
+["كبدة دجاج سريعة","🍗",10,"كبدة دجاج، ثوم، ليمون، فلفل حار، دبس رمان، خبز","نظّف الكبدة وجففها|حمّرها بالزيت مع الثوم 5 دقائق|أضف الليمون والدبس والفلفل وقدّمها مع الخبز"],
+["فتة حمص سريعة","🥙",10,"خبز محمص، حمص مسلوق، زبادي، طحينة، ثوم، صنوبر","ضع الخبز المحمص في طبق|أضف الحمص الساخن|اسكب الزبادي بالطحينة والثوم وزيّن بالصنوبر"],
+["خبز بالجبن والعسل","🍯",4,"خبز توست، جبن كريمي، عسل، جوز","حمّص الخبز|ادهنه بالجبن|أضف العسل والجوز"],
+["ساندويتش تونة","🥪",5,"علبة تونة، مايونيز، خس، طماطم، خبز","صفِّ التونة واخلطها بالمايونيز|ضعها في الخبز|أضف الخس والطماطم"],
+["فرنش توست","🍞",8,"خبز، بيضة، نصف كوب حليب، قرفة، سكر، زبدة","اخفق البيض مع الحليب والقرفة|اغمس الخبز في الخليط|حمّره بالزبدة وقدّمه بالسكر أو العسل"],
+["صحن جبن وخضار","🥗",4,"جبن أبيض، خيار، طماطم، زيتون، نعناع، خبز","قطّع الخيار والطماطم|رتّبها مع الجبن والزيتون|أضف النعناع وزيت الزيتون"],
+["توست بالزبدة والمربى","🍓",3,"خبز توست، زبدة، مربى","حمّص الخبز|ادهنه بالزبدة|أضف المربى"],
+["كورن فليكس بالحليب","🥣",2,"كورن فليكس، حليب بارد، موز أو تمر","ضع الحبوب في وعاء|أضف الحليب|زيّنه بالفاكهة"],
+["بيض مخفوق كريمي","🍳",5,"3 بيض، ملعقة زبدة، ملعقة قشطة أو حليب، ملح، بصل أخضر","اخفق البيض مع القشطة|حرّكه ببطء على نار هادئة مع الزبدة|ارفعه وهو طري ورش البصل الأخضر"],
+["قيمر بالعسل","🍯",3,"قيمر أو قشطة، عسل، خبز","ضع القيمر في صحن|أضف العسل فوقه|قدّمه مع خبز ساخن"],
+["فلافل بالخبز","🧆",10,"فلافل مجمدة، خبز، طحينة، طماطم، خيار مخلل","اقلِ الفلافل أو سخّنها في الفرن|ضعها في الخبز|أضف الطحينة والخضار"],
+["توست زبدة الفول السوداني والموز","🥜",3,"خبز توست، زبدة فول سوداني، موزة، عسل","حمّص الخبز|ادهنه بزبدة الفول السوداني|ضع شرائح الموز ورش العسل"],
+["بيض بالسبانخ والجبن","🥬",8,"2 بيض، حفنة سبانخ، جبن فيتا، ثوم","قلّب السبانخ مع الثوم حتى تذبل|أضف البيض المخفوق|رش الفيتا وغطِّ دقيقة"],
+["ساندويتش دجاج بارد","🥪",5,"دجاج مطبوخ مقطّع، مايونيز، خس، خبز صامولي","اخلط الدجاج بالمايونيز|ضعه في الخبز|أضف الخس"],
+["صحن فواكه بالعسل والمكسرات","🍉",5,"فواكه موسمية، عسل، لوز أو جوز","قطّع الفواكه|رتّبها في صحن|أضف العسل والمكسرات"],
+["سلطة البيض","🥚",10,"3 بيض مسلوق، مايونيز، خردل، بصل أخضر، خبز","اهرس البيض المسلوق|اخلطه بالمايونيز والخردل والبصل|افرده على الخبز"],
+["رول البيض بالتورتيلا","🌯",7,"تورتيلا، 2 بيض، جبن، فلفل","اخفق البيض واسكبه في المقلاة|ضع التورتيلا فوقه حتى يلتصق ثم اقلبها|أضف الجبن والفلفل ولفّها"],
+["كرواسون بالجبن","🥐",5,"كرواسون جاهز، جبن شرائح، زيتون","افتح الكرواسون|ضع الجبن|سخّنه في الفرن أو المقلاة دقيقتين"],
+["كرك وخبز بالجبن","☕",8,"شاي، حليب مبخّر، سكر، هيل، زعفران، خبز بالجبن","اغلِ الماء مع الشاي والهيل 3 دقائق|أضف الحليب والسكر والزعفران واغلِه دقيقتين|قدّمه مع خبز الجبن"],
+["عجة بالبقدونس","🌿",10,"3 بيض، بقدونس، بصل، ملعقة دقيق، بهارات","اخلط البيض مع البقدونس والبصل المفروم والدقيق|اسكبه أقراصًا في الزيت الساخن|اقلبه حتى يتحمّر"],
+["ساندويتش لبنة وخيار","🥒",3,"خبز، لبنة، خيار، نعناع، زيت زيتون","افرد اللبنة على الخبز|أضف شرائح الخيار والنعناع|رش الزيت ولفّه"]],
+l:[["مكرونة بالصلصة الحمراء","🍝",20,"مكرونة، صلصة طماطم، ثوم، ريحان، جبن بارميزان","اسلق المكرونة 10 دقائق|حمّر الثوم وأضف الصلصة والريحان 5 دقائق|اخلطها بالمكرونة ورش الجبن"],
+["مكرونة بالدجاج والكريمة","🍝",25,"مكرونة، صدر دجاج، قشطة طبخ، ثوم، فطر، بهارات","اسلق المكرونة|حمّر الدجاج المقطع مع الثوم والفطر|أضف القشطة والمكرونة وقلّب دقيقتين"],
+["دجاج بالمقلاة مع أرز","🍗",25,"صدر دجاج، أرز بسمتي، ليمون، ثوم، بابريكا، ملح","اطبخ الأرز (كوب أرز وكوب ونصف ماء 15 دقيقة)|تبّل الدجاج بالليمون والثوم والبابريكا|اشوِه في المقلاة 6 دقائق لكل جهة"],
+["أرز مقلي بالبيض والخضار","🍚",15,"أرز مطبوخ، 2 بيض، جزر وبازلاء، صويا صوص، بصل أخضر","قلّب الخضار بالزيت دقيقتين|أضف البيض المخفوق ثم الأرز|أضف الصويا وقلّب على نار عالية"],
+["دجاج بالليمون والثوم","🍋",20,"صدور دجاج، ليمون، ثوم، زبدة، زعتر، بطاطس صغيرة","حمّر الدجاج بالزبدة|أضف الثوم وعصير الليمون والزعتر|غطِّه 10 دقائق وقدّمه مع البطاطس"],
+["كفتة بالمقلاة","🥩",20,"لحم مفروم، بصل، بقدونس، بهارات مشكلة، خبز، طحينة","اعجن اللحم مع البصل والبقدونس والبهارات|شكّله أصابع|حمّره في المقلاة 8 دقائق وقدّمه مع الخبز والطحينة"],
+["برجر منزلي","🍔",20,"لحم مفروم، خبز برجر، جبن شيدر، خس، طماطم، صوص","شكّل اللحم أقراصًا وتبّله بالملح والفلفل|اشوِه 4 دقائق لكل جهة وضع الجبن|ركّبه مع الخبز والخضار"],
+["شاورما دجاج بالمقلاة","🌯",20,"صدر دجاج شرائح، زبادي، ليمون، بهارات شاورما، ثوم، خبز","تبّل الدجاج بالزبادي والبهارات 5 دقائق|حمّره على نار عالية|لفّه بالخبز مع الثومية والمخلل"],
+["سمك فيليه مقلي مع أرز","🐟",20,"فيليه سمك، دقيق، كمون، ليمون، أرز","تبّل السمك بالكمون والملح|غلّفه بالدقيق واقلِه 3 دقائق لكل جهة|قدّمه مع الأرز والليمون"],
+["ربيان بالثوم","🦐",15,"ربيان منظّف، ثوم، زبدة، ليمون، بقدونس، شطة","ذوّب الزبدة وحمّر الثوم|أضف الربيان 3 دقائق حتى يتلوّن|أضف الليمون والبقدونس والشطة"],
+["كبسة دجاج بقدر الضغط","🍛",35,"دجاج مقطّع، أرز بسمتي، بصل، طماطم، بهارات كبسة، لومي","حمّر البصل والدجاج والبهارات|أضف الطماطم والماء واطبخه بالضغط 10 دقائق|أضف الأرز المنقوع واطبخه 12 دقيقة"],
+["مجدّرة","🍲",30,"عدس بني، برغل أو أرز، بصل كثير، كمون، زيت","اسلق العدس 10 دقائق|أضف البرغل والكمون واتركه 15 دقيقة|حمّر البصل مقرمشًا وضعه فوقها"],
+["بطاطس باللحم المفروم","🥔",25,"لحم مفروم، بطاطس، بصل، صلصة طماطم، بهارات","حمّر اللحم مع البصل|أضف البطاطس مكعبات والصلصة وقليل ماء|غطِّه 15 دقيقة حتى تنضج البطاطس"],
+["نودلز بالدجاج والخضار","🍜",15,"نودلز، دجاج شرائح، فلفل، جزر، صويا صوص، زنجبيل","اسلق النودلز 3 دقائق|حمّر الدجاج ثم الخضار مع الزنجبيل|أضف النودلز والصويا وقلّب"],
+["فاهيتا دجاج","🌮",20,"دجاج شرائح، فلفل ملوّن، بصل، بهارات فاهيتا، تورتيلا","حمّر الدجاج بالبهارات|أضف الفلفل والبصل شرائح 4 دقائق|قدّمها بالتورتيلا"],
+["سلطة سيزر بالدجاج","🥗",15,"خس روماني، صدر دجاج مشوي، خبز محمص، بارميزان، صوص سيزر","اشوِ الدجاج وقطّعه|قطّع الخس|اخلطه مع الصوص والخبز والجبن والدجاج"],
+["بيتزا تورتيلا","🍕",12,"تورتيلا، صلصة بيتزا، موزاريلا، زيتون، فلفل","ادهن التورتيلا بالصلصة|أضف الجبن والإضافات|سخّنها في الفرن أو مقلاة مغطاة 6 دقائق"],
+["مرق خضار باللحم المفروم","🍅",25,"لحم مفروم، كوسا، جزر، بطاطس، صلصة، بهارات، أرز","حمّر اللحم بالبهارات|أضف الخضار والصلصة والماء|اطبخه 15 دقيقة وقدّمه مع الأرز"],
+["مكرونة بالتونة","🍝",15,"مكرونة، علبة تونة، ذرة، صلصة طماطم، بصل","اسلق المكرونة|حمّر البصل وأضف الصلصة والتونة والذرة|اخلطها بالمكرونة"],
+["دجاج بالكاري","🍛",25,"دجاج مكعبات، بصل، بهارات كاري، حليب جوز الهند، أرز","حمّر البصل والكاري|أضف الدجاج 5 دقائق|اسكب حليب جوز الهند واتركه 10 دقائق وقدّمه مع الأرز"],
+["ستيك مع بطاطس","🥩",20,"شريحة لحم، زبدة، ثوم، روزماري، بطاطس ودجز","تبّل اللحم بالملح والفلفل|اشوِه على نار عالية 3–4 دقائق لكل جهة مع الزبدة والثوم|اتركه يرتاح وقدّمه مع البطاطس"],
+["فاصوليا بيضاء مع أرز","🫘",20,"علبة فاصوليا بيضاء، صلصة طماطم، بصل، ثوم، كمون، أرز","حمّر البصل والثوم|أضف الصلصة والفاصوليا والكمون مع قليل ماء|اتركها 10 دقائق وقدّمها مع الأرز"],
+["كبدة غنم بالبصل","🍖",15,"كبدة غنم، بصل، فلفل أخضر، كمون، ليمون، خبز","قطّع الكبدة شرائح رفيعة|حمّرها على نار عالية مع البصل والفلفل 5 دقائق|أضف الكمون والليمون"],
+["ساندويتش ستيك وجبن","🥖",15,"لحم شرائح رفيعة، بصل، فلفل، جبن، خبز صامولي","حمّر البصل والفلفل|أضف اللحم دقيقتين|ضع الجبن فوقه واحشُ الخبز"],
+["شوربة دجاج بالشعيرية","🍜",20,"صدر دجاج، شعيرية، جزر، بصل، مرقة، ليمون","اسلق الدجاج مع البصل والجزر 12 دقيقة|أخرج الدجاج وقطّعه وأضف الشعيرية 5 دقائق|أرجع الدجاج وأضف الليمون"],
+["دال عدس مع أرز","🍛",25,"عدس أحمر، بصل، طماطم، ثوم، كركم، كمون، أرز","اسلق العدس مع الكركم 15 دقيقة|حمّر البصل والثوم والطماطم والكمون|أضفها للعدس وقدّمه مع الأرز"],
+["تكا دجاج بالمقلاة","🍢",20,"دجاج مكعبات، زبادي، بهارات تكا، ليمون، خبز نان","تبّل الدجاج بالزبادي والبهارات|حمّره على نار عالية 8 دقائق|قدّمه مع النان والسلطة"],
+["أومليت إسباني","🥔",20,"4 بيض، بطاطس، بصل، زيت زيتون، ملح","اقلِ البطاطس والبصل شرائح حتى تطرى|أضف البيض المخفوق|اطبخه مغطى على نار هادئة ثم اقلبه"],
+["قلاية لحم بالخضار","🥘",20,"لحم مكعبات صغيرة، طماطم، فلفل، بصل، ثوم، بهارات","حمّر اللحم على نار عالية|أضف البصل والثوم والفلفل|أضف الطماطم واتركها 8 دقائق"],
+["فتوش بالدجاج المشوي","🥗",15,"خس، طماطم، خيار، فجل، خبز محمص، سماق، دجاج مشوي","قطّع الخضار|أضف الخبز المحمص والسماق والليمون والزيت|ضع الدجاج المشوي فوقها"]],
+d:[["شوربة عدس","🍲",20,"عدس أحمر، بصل، جزر، كمون، ليمون","اسلق العدس مع البصل والجزر 15 دقيقة|اخلطه بالخلاط|أضف الكمون والليمون"],
+["شوربة شوفان","🥣",15,"شوفان، مرقة دجاج، طماطم، بهارات، ليمون","حمّر الطماطم مع البهارات|أضف المرقة والشوفان|اتركه 10 دقائق مع التحريك"],
+["فتوش","🥗",10,"خس، طماطم، خيار، فجل، خبز محمص، سماق، دبس رمان","قطّع الخضار|أضف الصلصة|أضف الخبز المحمص قبل التقديم"],
+["سلطة تونة","🐟",7,"تونة، خس، ذرة، طماطم، ليمون، زيت زيتون","صفِّ التونة|اخلطها مع الخضار|أضف الليمون والزيت"],
+["زبادي بالخيار والنعناع","🥒",4,"زبادي، خيار، نعناع مجفف، ثوم، ملح","ابشر الخيار|اخلطه بالزبادي والثوم|رش النعناع"],
+["حمص بالطحينة","🥙",5,"حمص، طحينة، ليمون، ثوم، خبز","اخلط المكونات بالخلاط|زيّنه بالزيت|قدّمه مع قليل من الخبز"],
+["بيض مسلوق مع خضار","🥚",10,"2 بيض، خيار، طماطم، جرجير، ملح","اسلق البيض 8 دقائق|قطّع الخضار|قدّمه بالملح والكمون"],
+["ساندويتش جبن مشوي","🧀",6,"خبز بر، جبن، طماطم، زعتر","ضع الجبن والطماطم بين الخبز|اشوِه في المقلاة حتى يذوب الجبن|قطّعه مثلثات"],
+["شوربة خضار","🥕",20,"جزر، كوسا، بطاطس، بصل، مرقة، بقدونس","قطّع الخضار مكعبات|اسلقها في المرقة 15 دقيقة|أضف البقدونس"],
+["لبنة بالخيار والنعناع","🫙",3,"لبنة، خيار، نعناع، زيت زيتون","افرد اللبنة|أضف الخيار والنعناع|اسكب الزيت"],
+["فول خفيف بالليمون","🫘",7,"نصف علبة فول، ليمون، كمون، طماطم","سخّن الفول|أضف الليمون والكمون|زيّنه بالطماطم"],
+["شوفان بالحليب","🥛",5,"شوفان، حليب، عسل، قرفة","اغلِ الحليب مع الشوفان 3 دقائق|أضف القرفة|حلِّه بالعسل"],
+["تمر ولبن","🌴",2,"5 تمرات، كوب لبن بارد","رتّب التمر|اسكب اللبن|قدّمه"],
+["صحن فواكه","🍎",5,"تفاح، برتقال، عنب، كيوي","اغسل الفواكه|قطّعها|رتّبها في صحن"],
+["تبولة","🌿",15,"بقدونس، برغل ناعم، طماطم، بصل أخضر، نعناع، ليمون، زيت زيتون","انقع البرغل 5 دقائق|افرم البقدونس والخضار ناعمًا|اخلطها مع الليمون والزيت"],
+["بطاطا حلوة مشوية","🍠",20,"بطاطا حلوة، زيت زيتون، قرفة أو ملح","قطّعها شرائح|ادهنها بالزيت|اشوِها في الفرن أو المايكرويف حتى تطرى"],
+["ساندويتش ديك رومي","🥪",5,"خبز بر، شرائح ديك رومي، خس، خردل","ادهن الخبز بالخردل|أضف الديك الرومي والخس|أغلقه"],
+["شوربة دجاج خفيفة","🍜",20,"صدر دجاج، جزر، كرفس، بصل، ليمون","اسلق الدجاج مع الخضار 15 دقيقة|قطّع الدجاج|أرجعه وأضف الليمون"],
+["جبن قريش بالطماطم","🍅",4,"جبن قريش، طماطم، زيت زيتون، ريحان","ضع الجبن في صحن|أضف الطماطم المقطعة|رش الزيت والريحان"],
+["أومليت خفيف","🍳",6,"بياض بيضتين وبيضة كاملة، سبانخ، طماطم","اخفق البيض|أضف الخضار|اطبخه في مقلاة غير لاصقة"],
+["توست بر بالأفوكادو","🥑",5,"خبز بر، نصف أفوكادو، ليمون، شطة","حمّص الخبز|اهرس الأفوكادو بالليمون|افرده ورش الشطة"],
+["سلطة يونانية","🫒",8,"خيار، طماطم، فلفل، بصل أحمر، زيتون، جبن فيتا، أوريغانو","قطّع الخضار قطعًا كبيرة|أضف الزيتون والفيتا|رش الأوريغانو والزيت"],
+["سموذي زبادي وفراولة","🍓",4,"زبادي، فراولة، عسل، ثلج","ضع المكونات في الخلاط|اخلط دقيقة|قدّمه باردًا"],
+["مكسرات وتمر","🌰",1,"حفنة لوز وجوز، 3 تمرات","ضعها في صحن صغير|قدّمها مع شاي أعشاب"],
+["سلطة ذرة وفاصوليا","🌽",8,"ذرة، فاصوليا حمراء، فلفل، بصل، ليمون، كمون","صفِّ المعلبات|اخلطها مع الفلفل والبصل|أضف الليمون والكمون"],
+["رول دجاج بالخضار","🌯",8,"تورتيلا، دجاج مشوي، خس، خيار، صوص زبادي","افرد التورتيلا|ضع الدجاج والخضار والصوص|لفّها وقطّعها"],
+["شوربة طماطم","🍅",15,"طماطم، بصل، ثوم، مرقة، ريحان","حمّر البصل والثوم|أضف الطماطم والمرقة 10 دقائق|اخلطها وأضف الريحان"],
+["حليب بالعسل والهيل","🥛",4,"كوب حليب، عسل، هيل، بسكويت شوفان","سخّن الحليب مع الهيل|أضف العسل|قدّمه مع البسكويت"],
+["خضار سوتيه","🥦",10,"بروكلي، كوسا، فلفل، ثوم، زيت زيتون، صويا","قطّع الخضار|قلّبها مع الثوم على نار عالية 5 دقائق|أضف رشة صويا"],
+["سلطة جرجير بالرمان","🥬",5,"جرجير، رمان، بصل، دبس رمان، زيت زيتون، سماق","اغسل الجرجير|أضف الرمان والبصل|أضف الدبس والزيت والسماق"]]
+};
+
+/* ========= الحالة ========= */
+let tasks=LS.g('tasks',[]),doneMap=LS.g('done',{}),fired=LS.g('fired',{}),picks=LS.g('picks',{}),snoozes=LS.g('snz',[]);
+let set=Object.assign({vol:.9},LS.g('set',{}));set.wake=false;
+let AUD=[]; // نغمات وأناشيد من الجهاز
+const save=()=>{LS.s('tasks',tasks);LS.s('done',doneMap);LS.s('fired',fired);LS.s('picks',picks);LS.s('snz',snoozes);LS.s('set',set)};
+(function prune(){const lim=Date.now()-8*864e5;for(const o of [doneMap,fired,picks])for(const k in o)if(Date.parse(k)<lim)delete o[k]})();
+
+/* ========= الوقت ========= */
+const shift=d=>new Date(d.getTime()-DAY_START*6e4);
+const lday=(d=new Date())=>{const x=shift(d);return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())};
+const lwd=(d=new Date())=>shift(d).getDay();
+const mins=hm=>{const[h,m]=hm.split(':').map(Number);return h*60+m};
+const lm=hm=>(mins(hm)-DAY_START+1440)%1440;
+const nowLm=()=>{const d=new Date();return(d.getHours()*60+d.getMinutes()-DAY_START+1440)%1440};
+const t12=hm=>{let[h,m]=hm.split(':').map(Number);const p=h<12?'ص':'م';h=h%12||12;return h+':'+pad(m)+' '+p};
+const dur=m=>{const h=Math.floor(m/60),r=m%60;return h?(h+'س'+(r?' '+r+'د':'')):r+'د'};
+const todayList=()=>tasks.filter(t=>!t.days||!t.days.length||t.days.includes(lwd())).sort((a,b)=>lm(a.time)-lm(b.time));
+const fmtG=new Intl.DateTimeFormat('ar-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
+let fmtH;try{fmtH=new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long'})}catch(e){}
+
+/* ========= العرض ========= */
+function renderClock(){
+  const d=new Date();$('#clock').innerHTML=pad(d.getHours())+':'+pad(d.getMinutes())+'<small>'+pad(d.getSeconds())+'</small>';
+}
+function renderHeader(){
+  const d=new Date(),h=d.getHours();
+  $('#hello').textContent=h>=5&&h<12?'صباح الخير ☀️':h<18&&h>=12?'مساء الخير 🌤️':'مساء النور 🌙';
+  $('#date').textContent=fmtG.format(d)+(fmtH?' · '+fmtH.format(d):'');
+}
+function renderChips(){
+  const c=[];
+  if(!AC||AC.state!=='running')c.push('<button class="chip warn" id="unlock">🔈 المس الشاشة مرة لتفعيل الأصوات</button>');
+  if(set.wake)c.push('');
+  if(snoozes.length)c.push('<span class="chip">⏱ غفوة ('+snoozes.length+')</span>');
+  $('#chips').innerHTML=c.join('');
+}
+function renderToday(){
+  const L=todayList(),dk=lday(),done=new Set(doneMap[dk]||[]),n=nowLm();
+  const live=L.filter(t=>t.on!==false),dc=live.filter(t=>done.has(t.id)).length;
+  const next=live.find(t=>lm(t.time)>n&&!done.has(t.id))||live.find(t=>lm(t.time)===n&&!done.has(t.id));
+  const p=live.length?dc/live.length:0,C=2*Math.PI*31;
+  let ht;
+  if(!tasks.length)ht='<div><div class="lbl">ابدأ يومك</div><div class="htitle">قائمتك فارغة</div><div class="hsub">اضغط ＋ لإضافة أول مهمة مع وقتها ونغمتها</div></div>';
+  else if(next){const left=(lm(next.time)-n+1440)%1440;ht='<div><div class="lbl">المهمة القادمة</div><div class="htitle">'+esc(next.title)+'</div><div class="hsub">⏰ <span class="num">'+t12(next.time)+'</span> · <span class="cd">'+(left?'بعد '+dur(left):'الآن')+'</span></div></div>'}
+  else ht='<div><div class="lbl">انتهى جدول اليوم</div><div class="htitle">أحسنت، يومك مكتمل 🌙</div><div class="hsub">'+dc+' من '+live.length+' مهام منجزة</div></div>';
+  $('#hero').innerHTML='<div class="ring"><svg width="74" height="74"><circle cx="37" cy="37" r="31" stroke="rgba(255,255,255,.1)" stroke-width="6" fill="none"/><circle cx="37" cy="37" r="31" stroke="url(#gg)" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-p))+'"/><defs><linearGradient id="gg"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#e9c46a"/></linearGradient></defs></svg><b class="num">'+dc+'/'+live.length+'</b></div>'+ht;
+  $('#cnt').textContent=live.length?live.length+' مهام':'';
+  if(!L.length){$('#list').innerHTML=tasks.length?'<div class="empty">لا مهام لهذا اليوم</div>':'<div class="empty glass">📝<b>لا توجد مهام بعد</b>سجّل مهامك ووقتها ونغمتها والاهتزاز والتكرار</div>';return}
+  $('#list').innerHTML=L.map(t=>{
+    const off=t.on===false,isD=done.has(t.id),past=lm(t.time)<n;
+    const st=off?'off':isD?'done':t===next?'next':past?'past':'later';
+    const tag=off?'متوقفة':isD?'منجزة':st==='next'?'التالية':past?'فاتت':'';
+    const snd=SOUNDS.find(s=>s[0]===t.sound),em=snd?snd[2]:'🎙️';
+    let meal='';
+    if(t.meal){const pk=(picks[dk]||{})[t.meal],m=pk!=null&&MEALS[t.meal][pk];meal='<button class="mealbtn" data-act="meal">'+(m?m[1]+' '+esc(m[0]):'🍽️ اختر '+MEALN[t.meal]+' اليوم')+'</button>'}
+    return '<div class="task glass st-'+st+'" data-id="'+t.id+'"><button class="chk" data-act="done" aria-label="تم">✓</button><div class="tbody"><div class="ttime"><span class="num">'+t12(t.time)+'</span><span>'+em+'</span>'+(tag?'<span class="tag">'+tag+'</span>':'')+'</div><div class="ttitle">'+esc(t.title)+'</div>'+(t.note?'<div class="tnote">'+esc(t.note)+'</div>':'')+meal+'</div><button class="ico" data-act="edit" aria-label="تعديل">⋯</button></div>'
+  }).join('');
+}
+
+/* ========= الصوت ========= */
+let AC,OUT,BUS;
+function ac(){
+  if(!AC){const K=window.AudioContext||window.webkitAudioContext;if(!K)return null;AC=new K();OUT=AC.createGain();OUT.gain.value=set.vol;const cp=AC.createDynamicsCompressor();OUT.connect(cp);cp.connect(AC.destination);AC.onstatechange=renderChips}
+  if(AC.state!=='running')AC.resume().catch(()=>{});
+  return AC;
+}
+function tone(t,f,d,type,v,f2){
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.3,t+Math.min(.02,d/3));g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(BUS||OUT);o.start(t);o.stop(t+d+.05);
+}
+const R=Math.random;
+const SYN={
+  bird(t){let x=t;for(let p=0;p<2;p++){const n=3+(R()*3|0);for(let i=0;i<n;i++){const f=2900+R()*1700;tone(x,f,.07+R()*.05,'sine',.28,f*(R()<.5?1.4:.72));x+=.12+R()*.07}x+=.1;for(let i=0;i<9;i++){tone(x,i%2?4400:3700,.034,'sine',.2,i%2?3900:4200);x+=.044}x+=.45}return x-t+.2},
+  fire(t){for(let i=0;i<4;i++){tone(t+i*.5,620,.48,'sawtooth',.34,1550);tone(t+i*.5,630,.48,'square',.14,1570)}return 2.05},
+  chime(t){[1047,1319,1568,2093].forEach((f,i)=>{tone(t+i*.22,f,1.5,'sine',.24);tone(t+i*.22,f*2,.6,'sine',.05)});return 2.6},
+  digital(t){for(let i=0;i<4;i++)tone(t+i*.16,1000,.08,'square',.2);return 1.1},
+  harp(t){[523,587,659,784,880,1047,1175,1319].forEach((f,i)=>tone(t+i*.11,f,.95,'triangle',.22));return 2.2},
+  melody(t){const N=[[392,1],[440,1],[494,1],[523,2],[494,1],[440,1],[392,2],[330,1],[392,1],[440,3],[0,1],[523,1],[587,1],[523,1],[494,1],[440,2],[392,1],[440,1],[392,4]];let x=t;for(const[f,d]of N){if(f){tone(x,f,d*.22+.25,'triangle',.22);tone(x,f/2,d*.22+.35,'sine',.09)}x+=d*.21}return x-t+.8}
+};
+/* ===== أناشيد مؤلَّفة (ألحان أصلية على المقامات) ===== */
+const SC={bay:[0,150,300,500,700,800,1000,1200,1350,1500],hij:[0,100,400,500,700,800,1000,1200,1300,1600],rast:[0,200,350,500,700,900,1050,1200,1400,1550],nah:[0,200,300,500,700,800,1100,1200,1400,1500],ajam:[0,200,400,500,700,900,1100,1200,1400,1600],saba:[0,150,300,400,700,800,1000,1200,1350,1500],kurd:[0,100,300,500,700,800,1000,1200,1300,1500]};
+const NASH=[
+ {name:'نسيم الليل',sc:'bay',root:293.66,bpm:84,m:[[0,1],[1,1],[2,2],[3,1],[2,1],[1,2],[2,1],[3,1],[4,3],[0,1],[4,1],[5,1],[4,1],[3,1],[2,2],[1,1],[2,1],[1,1],[0,4]]},
+ {name:'ورد الحجاز',sc:'hij',root:293.66,bpm:78,m:[[4,2],[3,1],[2,1],[1,2],[2,2],[3,1],[4,1],[5,1],[4,1],[3,2],[2,1],[1,1],[2,1],[1,1],[0,4],[2,1],[3,1],[4,2],[1,1],[0,3]]},
+ {name:'ضياء',sc:'rast',root:261.63,bpm:96,m:[[0,1],[2,1],[4,2],[5,1],[4,1],[3,1],[2,1],[3,2],[4,1],[5,1],[7,2],[6,1],[5,1],[4,2],[3,1],[2,1],[1,1],[0,3]]},
+ {name:'سكينة',sc:'saba',root:293.66,bpm:72,m:[[0,2],[1,1],[2,1],[3,2],[2,1],[1,1],[2,3],[0,1],[1,1],[2,1],[3,1],[5,2],[4,1],[3,1],[2,2],[1,1],[0,4]]},
+ {name:'رحيل القمر',sc:'nah',root:293.66,bpm:88,m:[[4,1],[5,1],[6,1],[7,2],[6,1],[5,1],[4,2],[3,1],[2,1],[3,1],[4,2],[2,1],[1,1],[0,2],[1,1],[2,1],[3,1],[2,1],[1,1],[0,4]]},
+ {name:'صفاء',sc:'ajam',root:261.63,bpm:100,m:[[0,1],[1,1],[2,1],[4,1],[4,2],[5,1],[4,1],[2,2],[3,1],[2,1],[1,1],[2,1],[0,2],[4,1],[5,1],[7,2],[5,1],[4,1],[2,1],[1,1],[0,4]]},
+ {name:'حنين',sc:'kurd',root:293.66,bpm:80,m:[[0,1],[1,1],[2,1],[3,1],[4,2],[3,1],[2,1],[3,2],[1,2],[2,1],[3,1],[4,1],[5,1],[4,2],[2,1],[1,1],[0,4]]}
+];
+const tonight=()=>Math.floor(Date.parse(lday())/864e5)%NASH.length;
+let NOISE=null;
+function vox(t,f,d,v){
+  const o=AC.createOscillator(),o2=AC.createOscillator(),lp=AC.createBiquadFilter(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();
+  o.type='sawtooth';o2.type='sine';o.frequency.value=f;o2.frequency.value=f;lp.type='lowpass';lp.frequency.value=1500;lp.Q.value=.8;
+  lfo.frequency.value=5.4;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.012,t+Math.min(.35,d*.6));lfo.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.07);g.gain.setValueAtTime(v,t+Math.max(.08,d-.12));g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);
+  o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(BUS||OUT);[o,o2,lfo].forEach(x=>{x.start(t);x.stop(t+d+.25)});
+}
+function daf(t,dum){
+  if(dum){tone(t,95,.22,'sine',.35,48);return}
+  if(!NOISE){NOISE=AC.createBuffer(1,AC.sampleRate*.1,AC.sampleRate);const c=NOISE.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
+  const s=AC.createBufferSource(),h=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NOISE;h.type='highpass';h.frequency.value=2200;
+  g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.07);s.connect(h);h.connect(g);g.connect(BUS||OUT);s.start(t);s.stop(t+.1);
+}
+SYN.nasheed=(t,k)=>{
+  const N=NASH[k==null?tonight():k],sc=SC[N.sc],b=60/N.bpm,fr=i=>N.root*Math.pow(2,sc[i]/1200);
+  let x=t;
+  while(x-t<29){
+    const start=x;
+    for(const[i,d]of N.m){vox(x,fr(i),d*b*.96,.16);x+=d*b}
+    tone(start,N.root/2,x-start,'triangle',.05);
+    for(let y=start,k2=0;y<x-.01;y+=b,k2++)daf(y,k2%4===0||k2%4===3);
+    x+=b;
+  }
+  return Math.min(x-t,30)+.3;
+};
+let player=null;
+function stopSound(){if(player){player.stop();player=null}}
+function speak(text,cb){
+  let ok=false;const go=()=>{if(!ok){ok=true;cb&&cb()}};
+  if(!('speechSynthesis'in window)){SYN.chime(AC.currentTime+.02);return setTimeout(go,2600)}
+  const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.rate=.95;u.volume=1;
+  const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));if(v)u.voice=v;
+  u.onend=go;u.onerror=go;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(go,1800+text.length*110);
+}
+async function audioUrl(snd){
+  let a=null;
+  if(snd==='nasheed'){const ns=AUD.filter(x=>x.kind==='n');if(ns.length)a=ns[Math.floor(Date.parse(lday())/864e5)%ns.length]}
+  else if(snd.startsWith('rec:'))a=AUD.find(x=>x.id===snd.slice(4));
+  return a?URL.createObjectURL(a.blob):null;
+}
+async function play(snd,o,onEnd){
+  stopSound();if(!ac())return;
+  o=o||{};const max={once:1,'3':3,'5':5}[o.repeat]||Infinity,cap=o.dur?o.dur*1e3:(max===Infinity?5*6e4:0);
+  let alive=true,count=0,timers=[],el=null,url=null;
+  const bus=AC.createGain();bus.connect(OUT);BUS=bus;
+  const me={stop(){if(!alive)return;alive=false;timers.forEach(clearTimeout);try{bus.gain.setValueAtTime(0,AC.currentTime);setTimeout(()=>bus.disconnect(),200)}catch(e){}if(el){el.pause();el.removeAttribute('src')}if(url)URL.revokeObjectURL(url);try{speechSynthesis.cancel()}catch(e){}if(BUS===bus)BUS=null}};
+  player=me;
+  const fin=()=>{if(!alive)return;me.stop();if(player===me)player=null;onEnd&&onEnd()};
+  const T=(f,ms)=>timers.push(setTimeout(f,ms));
+  if(snd.startsWith('rec:')){url=await audioUrl(snd);if(!alive)return;if(!url)snd='bird'}
+  if(cap)T(fin,cap);
+  if(o.dur&&url)T(()=>{const s=el&&el.volume;let k=0;const iv=setInterval(()=>{if(!el||++k>10)return clearInterval(iv);el.volume=Math.max(0,s*(1-k/10))},200)},cap-2000);
+  const loop=()=>{
+    if(!alive)return;if(count>=max)return fin();count++;
+    if(url){el=el||new Audio(url);el.volume=set.vol;el.currentTime=0;el.onended=()=>T(loop,400);el.play().catch(()=>{url=null;snd='melody';T(loop,50)})}
+    else if(snd==='voice'){SYN.digital(AC.currentTime+.03);T(()=>speak(o.voice||'تنبيه',()=>T(loop,700)),1150)}
+    else{const len=(SYN[snd]||SYN.bird)(AC.currentTime+.05,o.tune);T(loop,len*1000)}
+  };
+  loop();
+}
+let vibT=null;
+function startVib(k){stopVib();const p=VIB[k];if(!p||!navigator.vibrate)return;const f=()=>{try{navigator.vibrate(p)}catch(e){}};f();vibT=setInterval(f,p.reduce((a,b)=>a+b,0)+700)}
+function stopVib(){clearInterval(vibT);vibT=null;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
+
+/* ========= التخزين للأصوات ========= */
+const DB={d:null,
+  open(){return this.d?Promise.resolve(this.d):new Promise((ok,no)=>{const r=indexedDB.open('mahami',1);r.onupgradeneeded=()=>r.result.createObjectStore('audio',{keyPath:'id'});r.onsuccess=()=>ok(this.d=r.result);r.onerror=()=>no(r.error)})},
+  async all(){const d=await this.open();return new Promise(ok=>{const q=d.transaction('audio').objectStore('audio').getAll();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([])})},
+  async put(o){const d=await this.open();return new Promise(ok=>{const tx=d.transaction('audio','readwrite');tx.objectStore('audio').put(o);tx.oncomplete=ok;tx.onerror=ok})},
+  async del(id){const d=await this.open();return new Promise(ok=>{const tx=d.transaction('audio','readwrite');tx.objectStore('audio').delete(id);tx.oncomplete=ok;tx.onerror=ok})}
+};
+async function loadAud(){try{AUD=await DB.all()}catch(e){AUD=[]}renderAudLists()}
+
+/* ========= المنبّه ========= */
+let queue=[],ringing=null;
+function checkDue(){
+  const now=new Date(),dk=lday(now),nm=now.getHours()*60+now.getMinutes();fired[dk]=fired[dk]||{};let ch=false;
+  for(const t of todayList()){if(t.on===false||fired[dk][t.id])continue;const diff=(nm-mins(t.time)+1440)%1440;if(diff<=2){fired[dk][t.id]=1;ch=true;queue.push(t)}}
+  const ts=Date.now(),due=snoozes.filter(s=>s.at<=ts);
+  if(due.length){snoozes=snoozes.filter(s=>s.at>ts);ch=true;due.forEach(s=>{const t=tasks.find(x=>x.id===s.id);if(t)queue.push(t)});renderChips()}
+  if(ch)save();
+  if(!ringing&&queue.length)ring(queue.shift());
+}
+function ring(t){
+  ringing=t;const s=SOUNDS.find(x=>x[0]===t.sound);
+  $('#a-em').textContent=t.meal?'🍽️':s?s[2]:'🎙️';$('#a-time').textContent=t12(t.time);$('#a-title').textContent=t.title;$('#a-note').textContent=t.note||'';
+  $('#a-meal').style.display=t.meal?'':'none';$('#a-meal').textContent='🍽️ اختر '+(MEALN[t.meal]||'')+' من القائمة';
+  $('#alarm').classList.add('on');
+  play(t.sound||'bird',{repeat:t.repeat||'until',dur:t.dur||0,voice:t.voice||t.title},stopVib);
+  startVib(t.vib||'soft');
+  if(document.hidden&&'Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker)
+    navigator.serviceWorker.ready.then(r=>r.showNotification(t.title,{body:(t.note?t.note+' — ':'')+t12(t.time),tag:'mh-'+t.id,renotify:true,requireInteraction:true,icon:'icon-192.png',badge:'icon-192.png',vibrate:VIB[t.vib]||undefined})).catch(()=>{});
+}
+function closeAlarm(a){
+  const t=ringing;stopSound();stopVib();ringing=null;$('#alarm').classList.remove('on');if(!t)return;
+  if(a==='done')markDone(t.id,true);
+  if(a==='snooze'){snoozes.push({id:t.id,at:Date.now()+5*6e4});save();toast('غفوة 5 دقائق ⏱')}
+  if(a==='meal')go('meals',t.meal);
+  renderToday();renderChips();setTimeout(checkDue,400);
+}
+function markDone(id,force){const dk=lday(),a=doneMap[dk]=doneMap[dk]||[],i=a.indexOf(id);if(i<0)a.push(id);else if(!force)a.splice(i,1);save();renderToday()}
+
+/* ========= التنقل ========= */
+let curView='today',mealType='b';
+function go(v,m){
+  curView=v;$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('.nb').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $('#fab').style.visibility=v==='today'?'visible':'hidden';
+  if(v==='meals'){if(m)mealType=m;renderMeals()}
+  if(v==='set')renderSettings();
+  if(v==='today')renderToday();
+  scrollTo(0,0);
+}
+
+/* ========= الوجبات ========= */
+function renderMeals(){
+  $$('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===mealType));
+  const q=$('#msearch').value.trim(),dk=lday(),pk=(picks[dk]||{})[mealType],L=MEALS[mealType];
+  const cur=pk!=null&&L[pk];
+  $('#mpick').innerHTML=cur?'<span class="em">'+cur[1]+'</span><div style="flex:1"><div class="lbl">'+MEALN[mealType]+' اليوم</div><b>'+esc(cur[0])+'</b></div><button class="btn sm" data-i="'+pk+'">التفاصيل</button>':'<span class="em">🍽️</span><div><div class="lbl">'+MEALN[mealType]+' اليوم</div><span style="color:var(--mut);font-size:13px">لم تختر بعد — اضغط على أي صنف</span></div>';
+  $('#mgrid').innerHTML=L.map((m,i)=>[m,i]).filter(([m])=>!q||m[0].includes(q)||m[3].includes(q)).map(([m,i])=>'<button class="meal glass'+(i===pk?' sel':'')+'" data-i="'+i+'"><span class="em">'+m[1]+'</span><b>'+esc(m[0])+'</b><small>⏱ '+m[2]+' دقيقة</small></button>').join('')||'<div class="empty">لا نتائج</div>';
+}
+function openMeal(i){
+  const m=MEALS[mealType][i];if(!m)return;const pk=(picks[lday()]||{})[mealType];
+  sheet('<div style="font-size:46px;line-height:1">'+m[1]+'</div><h3 style="margin:8px 0 2px">'+esc(m[0])+'</h3><div class="hsub">⏱ '+m[2]+' دقيقة · '+MEALN[mealType]+'</div><div class="lbl" style="margin-top:14px">المكونات</div><div class="ing">'+m[3].split('، ').map(x=>'<span>'+esc(x)+'</span>').join('')+'</div><div class="lbl">طريقة التحضير</div><ol class="steps">'+m[4].split('|').map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><button class="btn pri big" style="width:100%" id="pickm">'+(pk===i?'✓ مختارة لـ'+MEALN[mealType]+' اليوم':'اخترها لـ'+MEALN[mealType]+' اليوم')+'</button>');
+  $('#pickm').onclick=()=>{const dk=lday();picks[dk]=picks[dk]||{};picks[dk][mealType]=i;save();closeSheet();renderMeals();toast('تم اختيار '+m[0]+' ✓')};
+}
+
+/* ========= النافذة السفلية ========= */
+function sheet(h){$('#sheetc').innerHTML=h;$('#sheet').classList.add('on')}
+function closeSheet(){$('#sheet').classList.remove('on');if(!ringing)stopSound()}
+function ask(m,yes){sheet('<h3>'+esc(m)+'</h3><div class="row"><button class="btn pri big" style="flex:1" id="ask-y">نعم</button><button class="btn big" style="flex:1" id="ask-n">إلغاء</button></div>');$('#ask-y').onclick=()=>{closeSheet();yes()};$('#ask-n').onclick=closeSheet}
+let tT;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2200)}
+
+/* ========= محرر المهمة ========= */
+function soundOptions(sel){
+  return SOUNDS.map(s=>'<option value="'+s[0]+'"'+(s[0]===sel?' selected':'')+'>'+s[2]+' '+s[1]+'</option>').join('')+AUD.filter(a=>a.kind==='r').map(a=>'<option value="rec:'+a.id+'"'+('rec:'+a.id===sel?' selected':'')+'>🎙️ '+esc(a.name)+'</option>').join('');
+}
+function openEditor(id){
+  const ex=id&&tasks.find(x=>x.id===id),d=new Date();d.setMinutes(d.getMinutes()+5);
+  const t=ex?{...ex}:{id:uid(),title:'',time:pad(d.getHours())+':'+pad(d.getMinutes()),note:'',sound:'bird',voice:'',repeat:'until',dur:0,vib:'soft',days:[],meal:'',on:true};
+  const op=(v,l,s)=>'<option value="'+v+'"'+(String(s)===String(v)?' selected':'')+'>'+l+'</option>';
+  sheet('<h3>'+(ex?'تعديل المهمة':'مهمة جديدة')+'</h3>'+
+  '<label class="f">عنوان المهمة<input class="inp" id="f-title" value="'+esc(t.title)+'" placeholder="مثال: مراجعة المجلس"></label>'+
+  '<div class="row2"><label class="f">الوقت<input type="time" id="f-time" value="'+t.time+'"></label><label class="f">الاهتزاز<select id="f-vib">'+op('none','بدون',t.vib)+op('soft','خفيف',t.vib)+op('strong','قوي',t.vib)+op('long','متواصل',t.vib)+'</select></label></div>'+
+  '<label class="f">تفاصيل (اختياري)<input class="inp" id="f-note" value="'+esc(t.note)+'"></label>'+
+  '<label class="f">النغمة<div class="row"><select id="f-sound">'+soundOptions(t.sound)+'</select><button type="button" class="btn sm" id="f-test">▶︎ تجربة</button></div></label>'+
+  '<label class="f" id="w-voice">النص المنطوق<input class="inp" id="f-voice" value="'+esc(t.voice)+'" placeholder="يلا قوم، رتّب أمورك"></label>'+
+  '<div class="row2"><label class="f">التكرار<select id="f-rep">'+op('once','مرة واحدة',t.repeat)+op('3','3 مرات',t.repeat)+op('5','5 مرات',t.repeat)+op('until','حتى أغلقه',t.repeat)+'</select></label><label class="f">مدة الصوت<select id="f-dur">'+op(0,'بلا حد',t.dur)+op(15,'15 ثانية',t.dur)+op(30,'30 ثانية',t.dur)+op(60,'دقيقة',t.dur)+op(120,'دقيقتان',t.dur)+'</select></label></div>'+
+  '<label class="f" style="margin:0">الأيام <small>(بدون تحديد = كل يوم)</small></label><div class="days" id="f-days">'+DAYS.map((n,i)=>'<button type="button" data-d="'+i+'"'+((t.days||[]).includes(i)?' class="on"':'')+'>'+n+'</button>').join('')+'</div>'+
+  '<div class="row2"><label class="f">ربط بقائمة وجبات<select id="f-meal">'+op('','بدون',t.meal)+op('b','فطور',t.meal)+op('l','غداء',t.meal)+op('d','عشاء',t.meal)+'</select></label><div class="srow" style="border:0"><b>مفعّلة</b><label class="tg"><input type="checkbox" id="f-on"'+(t.on!==false?' checked':'')+'><i></i></label></div></div>'+
+  '<div class="row" style="margin-top:6px"><button class="btn pri big" style="flex:1" id="f-save">حفظ</button>'+(ex?'<button class="btn danger big" id="f-del">حذف</button>':'')+'</div>');
+  const sv=()=>{$('#w-voice').style.display=$('#f-sound').value==='voice'?'':'none'};sv();$('#f-sound').onchange=sv;
+  $('#f-days').onclick=e=>{const b=e.target.closest('button');if(b)b.classList.toggle('on')};
+  $('#f-test').onclick=()=>{if(player){stopSound();return}play($('#f-sound').value,{repeat:'once',dur:+$('#f-dur').value||12,voice:$('#f-voice').value||$('#f-title').value||'تنبيه'});startVib($('#f-vib').value);setTimeout(stopVib,2500)};
+  $('#f-save').onclick=()=>{
+    const title=$('#f-title').value.trim();if(!title){$('#f-title').focus();return toast('اكتب عنوان المهمة')}
+    const time=$('#f-time').value||t.time;
+    const n={id:t.id,title,time,note:$('#f-note').value.trim(),sound:$('#f-sound').value,voice:$('#f-voice').value.trim(),repeat:$('#f-rep').value,dur:+$('#f-dur').value,vib:$('#f-vib').value,days:$$('#f-days .on').map(b=>+b.dataset.d),meal:$('#f-meal').value,on:$('#f-on').checked};
+    if(ex&&ex.time!==time){const f=fired[lday()];if(f)delete f[t.id]}
+    if(ex)tasks[tasks.indexOf(ex)]=n;else tasks.push(n);
+    save();closeSheet();renderToday();toast('تم الحفظ ✓');
+  };
+  if(ex)$('#f-del').onclick=()=>ask('حذف هذه المهمة؟',()=>{tasks=tasks.filter(x=>x.id!==t.id);save();renderToday()});
+}
+
+/* ========= الإعدادات ========= */
+function renderSettings(){
+  const P='Notification'in window?Notification.permission:'na';
+  $('#nstat').textContent=P==='granted'?'مفعّلة ✓':P==='denied'?'مرفوضة — فعّلها من إعدادات المتصفح':P==='na'?'غير مدعومة على هذا الجهاز':'غير مفعّلة';
+  $('#s-notif').style.display=P==='default'?'':'none';
+  $('#s-vol').value=set.vol;
+  $('#s-tones').innerHTML=SOUNDS.filter(s=>s[0]!=='nasheed').map(s=>'<button class="chip" data-t="'+s[0]+'">'+s[2]+' '+s[1]+'</button>').join('');
+  $('#s-nash').innerHTML=NASH.map((n,i)=>'<button class="chip" data-n="'+i+'">'+(i===tonight()?'🌙 ':'🎵 ')+n.name+'</button>').join('');
+}
+function renderAudLists(){
+  const row=a=>'<div><span>'+(a.kind==='n'?'🎵 ':'🎙️ ')+esc(a.name)+'</span><button class="btn sm" data-play="'+a.id+'">▶︎</button><button class="btn sm danger" data-del="'+a.id+'">✕</button></div>';
+  const n=AUD.filter(a=>a.kind==='n'),r=AUD.filter(a=>a.kind==='r');
+  if($('#s-nlist'))$('#s-nlist').innerHTML=n.length?n.map(row).join(''):'<div style="color:var(--dim)">لا توجد أناشيد — ستُعزف نغمة هادئة بدلًا منها</div>';
+  if($('#s-rlist'))$('#s-rlist').innerHTML=r.map(row).join('');
+}
+async function addFiles(files,kind){
+  for(const f of files){if(f.size>25e6){toast('الملف كبير جدًا');continue}await DB.put({id:uid(),kind,name:f.name.replace(/\.[^.]+$/,''),blob:f})}
+  await loadAud();toast('تمت الإضافة ✓');
+}
+let rec=null;
+async function toggleRec(){
+  const b=$('#s-rec');
+  if(rec){rec.stop();return}
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[];rec=new MediaRecorder(st);
+    rec.ondataavailable=e=>ch.push(e.data);
+    rec.onstop=async()=>{st.getTracks().forEach(x=>x.stop());rec=null;b.textContent='🎙️ تسجيل';const name=prompt('اسم النغمة:','نغمتي '+(AUD.filter(a=>a.kind==='r').length+1));if(name===null)return;await DB.put({id:uid(),kind:'r',name:name||'نغمتي',blob:new Blob(ch,{type:ch[0]&&ch[0].type||'audio/webm'})});await loadAud();toast('حُفظت النغمة ✓')};
+    rec.start();b.textContent='⏹ إيقاف التسجيل';
+  }catch(e){toast('لم يُسمح باستخدام الميكروفون')}
+}
+
+/* ========= إبقاء الشاشة ========= */
+let wl=null;
+async function applyWake(){try{if(set.wake&&'wakeLock'in navigator&&document.visibilityState==='visible'){if(!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}else if(!set.wake&&wl){await wl.release();wl=null}}catch(e){}}
+
+/* ========= الأحداث ========= */
+document.addEventListener('pointerdown',()=>{const was=AC&&AC.state==='running';ac();if(!was)setTimeout(renderChips,150)},{passive:true});
+$('#chips').addEventListener('click',e=>{if(e.target.id==='unlock'){ac();SYN.chime(AC.currentTime+.03);setTimeout(renderChips,200)}});
+$$('.nb').forEach(b=>b.onclick=()=>go(b.dataset.v));
+$('#fab').onclick=()=>openEditor();
+$('#list').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'),c=e.target.closest('.task');if(!c)return;const id=c.dataset.id;
+  if(!b)return openEditor(id);
+  if(b.dataset.act==='done')markDone(id);
+  if(b.dataset.act==='edit')openEditor(id);
+  if(b.dataset.act==='meal'){const t=tasks.find(x=>x.id===id);go('meals',t.meal)}
+});
+$('#seg').onclick=e=>{const b=e.target.closest('button');if(b){mealType=b.dataset.m;$('#msearch').value='';renderMeals()}};
+$('#msearch').oninput=renderMeals;
+$('#mrand').onclick=()=>openMeal(Math.floor(R()*MEALS[mealType].length));
+$('#mgrid').onclick=e=>{const b=e.target.closest('[data-i]');if(b)openMeal(+b.dataset.i)};
+$('#mpick').onclick=e=>{const b=e.target.closest('[data-i]');if(b)openMeal(+b.dataset.i)};
+$('#sheet .bg').onclick=closeSheet;
+$('#alarm').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)closeAlarm(b.dataset.a)});
+$('#s-notif').onclick=async()=>{try{await Notification.requestPermission()}catch(e){}renderSettings()};
+$('#s-vol').oninput=e=>{set.vol=+e.target.value;if(OUT)OUT.gain.value=set.vol;save()};
+$('#s-tones').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;if(player){stopSound();return}play(b.dataset.t,{repeat:'once',dur:b.dataset.t==='nasheed'?15:0,voice:'يلا قوم، رتّب أمورك'})};
+$('#s-nash').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;if(player){stopSound();return}play('nasheed',{repeat:'once',dur:30,tune:+b.dataset.n})};
+$('#v-set').addEventListener('click',async e=>{
+  const p=e.target.closest('[data-play]'),d=e.target.closest('[data-del]');
+  if(p){if(player){stopSound();return}const a=AUD.find(x=>x.id===p.dataset.play);play('rec:'+a.id,{repeat:'once',dur:20})}
+  if(d){await DB.del(d.dataset.del);loadAud()}
+});
+$('#s-codeb').onclick=()=>{
+  const c=$('#s-code').value.trim().toLowerCase();
+  if(!OWNER_CODES.includes(c))return toast('الرمز غير صحيح');
+  const load=()=>{tasks=WAIL.map(w=>({id:uid(),time:w[0],title:w[1],note:w[2],sound:w[3],repeat:w[4],vib:w[5],dur:w[6],meal:w[7],voice:w[8],days:[],on:true}));$('#s-code').value='';save();toast('تم تحميل مهامك ✓');go('today')};
+  tasks.length?ask('ستُستبدل قائمتك الحالية بمهامك الخاصة. متابعة؟',load):load();
+};
+$('#s-exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({tasks,picks},null,1)],{type:'application/json'}));a.download='mahami-'+lday()+'.json';a.click()};
+$('#s-imp').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.tasks))throw 0;tasks=j.tasks;if(j.picks)picks=j.picks;save();toast('تم الاستيراد ✓');go('today')}catch(x){toast('ملف غير صالح')}e.target.value=''};
+$('#s-clr').onclick=()=>ask('مسح كل المهام؟',()=>{tasks=[];save();go('today')});
+document.addEventListener('visibilitychange',()=>{applyWake();if(!document.hidden){renderHeader();renderToday();checkDue()}});
+$('#splash')&&$('#splash').addEventListener('click',e=>e.currentTarget.remove());
+if('speechSynthesis'in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}
+
+/* ========= التشغيل ========= */
+renderHeader();renderClock();renderChips();renderToday();checkDue();applyWake();
+let lastMin=new Date().getMinutes();
+setInterval(()=>{renderClock();const m=new Date().getMinutes();if(m!==lastMin){lastMin=m;renderHeader();if(curView==='today')renderToday()}checkDue()},1000);
+setTimeout(loadAud,50);
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
