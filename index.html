@@ -652,7 +652,7 @@ function renderCal(){
   const items=sp.filter(t=>occursCal(t,calSel)).sort((a,b)=>mins(a.time)-mins(b.time)),daily=tasks.filter(t=>t.on!==false&&!['once','month','year'].includes(recOf(t))&&occursCal(t,calSel)).length;
   $('#c-list').innerHTML=(items.length?items.map(t=>'<div class="task glass st-later" data-id="'+t.id+'"><div class="chk" style="border-color:rgba(233,196,106,.45);color:var(--gold)">'+sndEm(t.sound)+'</div><div class="tbody"><div class="ttime"><span class="num">'+t12(t.time)+'</span>'+recTag(t).replace(/📅[^<]*/,'📅')+'</div><div class="ttitle">'+esc(t.title)+'</div>'+(t.note?'<div class="tnote">'+esc(t.note)+'</div>':'')+'</div><button class="ico">⋯</button></div>').join(''):'<div class="empty">'+tr('noItems')+'</div>')+(daily?'<div class="hint" style="text-align:center">'+tr('plusDaily',{n:daily})+'</div>':'');
 }
-function renderClock(){const d=new Date();$('#clock').innerHTML=pad(d.getHours())+':'+pad(d.getMinutes())+'<small>'+pad(d.getSeconds())+'</small>'}
+function renderClock(){const d=new Date(),H=d.getHours();$('#clock').innerHTML=(H%12||12)+':'+pad(d.getMinutes())+'<small>'+(H<12?tr('am'):tr('pm'))+'</small>'}
 function renderHeader(){const d=new Date(),h=d.getHours();$('#hello').textContent=tr(h>=5&&h<12?'morning':h>=12&&h<18?'afternoon':'evening').replace(/ (\S+)$/,set.owner?(EN()?' Abu Fares $1':' أبو فارس $1'):' $1');$('#date').textContent=fmtG.format(d)+(fmtH?' · '+fmtH.format(d):'')}
 function renderChips(){
   const c=[];
