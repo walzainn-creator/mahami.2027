@@ -1024,10 +1024,13 @@ const arN=n=>Number(n).toLocaleString('ar-EG',{useGrouping:false});
 function ayPerm(){const p=Array.from({length:AY_N},(_,i)=>i+1);for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p}
 let ay=LS.g('ay',null),ayQ=LS.g('ayq',{}),ayBusy=false,ayHid=0;
 if(!ay||!Array.isArray(ay.p)||ay.p.length!==AY_N)ay={p:ayPerm(),i:0,k:0,cur:null};
+for(const k in ayQ)if(!ayQ[k].sn)delete ayQ[k];if(ay.cur&&!ay.cur.sn)ay.cur=null;
+// البسملة ليست جزءًا من الآية الأولى (إلا في الفاتحة) فلا تُعرض كأنها من الآية
+const ayTxt=c=>{if(c.a===1&&c.sn!==1){const w=c.t.split(/\s+/);if(w.slice(0,4).join(' ').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').startsWith('بسم'))return w.slice(4).join(' ')}return c.t};
 const aySave=()=>{LS.s('ay',ay);LS.s('ayq',ayQ)};
-async function ayGet(n){if(ayQ[n])return ayQ[n];const r=await fetch(AY_API+n+'/quran-simple',{cache:'no-store'});const d=(await r.json()).data;const v={t:d.text.trim(),s:d.surah.name,a:d.numberInSurah};ayQ[n]=v;return v}
+async function ayGet(n){if(ayQ[n])return ayQ[n];const r=await fetch(AY_API+n+'/quran-simple',{cache:'no-store'});const d=(await r.json()).data;const v={t:d.text.trim(),s:d.surah.name,a:d.numberInSurah,sn:d.surah.number};ayQ[n]=v;return v}
 function ayDraw(){const c=ay.cur,box=$('#ayah');if(!c){box.hidden=true;return}
-  $('#ay-t').innerHTML='<b>﴿</b> '+esc(c.t)+' <b>﴾</b>';
+  $('#ay-t').innerHTML='<b>﴿</b> '+esc(ayTxt(c))+' <b>﴾</b>';
   $('#ay-s').textContent=c.s+' · '+(EN()?'Ayah '+c.a:'آية '+arN(c.a));
   $('#ay-p').textContent=EN()?('📖 '+ay.i+' / '+AY_N+(ay.k?' · Khatmah '+ay.k:'')):('📖 '+arN(ay.i)+' من '+arN(AY_N)+(ay.k?' · الختمة '+arN(ay.k):''));
   box.hidden=false;box.style.animation='none';box.offsetWidth;box.style.animation=''}
@@ -1046,7 +1049,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)ayHid=Date.
 addEventListener('online',ayFill);
 
 /* ========= التحديث المباشر ========= */
-const APP_V='9';
+const APP_V='10';
 async function liveUpdate(){
   if(!location.protocol.startsWith('http'))return;
   try{
