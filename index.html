@@ -1009,6 +1009,23 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderHea
 $('#splash')&&$('#splash').addEventListener('click',e=>e.currentTarget.remove());
 if('speechSynthesis'in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}
 
+/* ========= التحديث المباشر ========= */
+const APP_V='8';
+async function liveUpdate(){
+  if(!location.protocol.startsWith('http'))return;
+  try{
+    const j=await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();
+    if(!j||!j.v||j.v===APP_V||sessionStorage.getItem('mh_upd')===j.v)return;
+    sessionStorage.setItem('mh_upd',j.v);
+    toast(EN()?'⟳ Updating the app…':'⟳ جاري تحديث التطبيق…');
+    if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}
+    if(navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update().catch(()=>{})}
+    setTimeout(()=>location.reload(),700);
+  }catch(e){}
+}
+setTimeout(liveUpdate,1500);setInterval(liveUpdate,5*6e4);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveUpdate()});
+
 /* ========= التشغيل ========= */
 applyLang();renderClock();renderToday();checkDue();
 let lastMin=new Date().getMinutes();
