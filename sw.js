@@ -1,4 +1,4 @@
-const C = 'mahami-v8';
+const C = 'mahami-v9';
 const F = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -14,7 +14,7 @@ self.addEventListener('activate', e => {
 
 // يفتح فورًا من الذاكرة، ثم يحدّث النسخة في الخلفية
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || e.request.url.includes('version.json')) return;
+  if (e.request.method !== 'GET' || e.request.url.includes('version.json') || !e.request.url.startsWith(self.location.origin)) return;
   e.respondWith(
     caches.open(C).then(c => c.match(e.request, { ignoreSearch: true }).then(hit => {
       const net = fetch(e.request, { cache: 'no-store' }).then(r => {

@@ -43,6 +43,12 @@ button{cursor:pointer;border:0;background:none}
 .clock small{font-size:17px;color:var(--mut);font-weight:400;margin-inline-start:4px}
 .hello{font-size:15px;font-weight:700}
 .date{font-size:12.5px;color:var(--mut)}
+.ayah{padding:12px 15px 10px;margin:-4px 0 12px;text-align:center;cursor:pointer;animation:ayIn .6s ease}
+.ayah .at{font-size:18px;line-height:2.05;color:#f6ecd2;font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic","Scheherazade New",serif;max-height:42vh;overflow:auto}
+.ayah .at b{color:var(--gold);font-weight:400}
+.ayah .as{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--gold);margin-top:6px;opacity:.9}
+.ayah .as span:last-child{color:var(--mut)}
+@keyframes ayIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .chip{font-size:12.5px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--mut)}
 .chip.warn{color:#ffd59a;border-color:rgba(255,179,107,.35);background:rgba(255,179,107,.08);animation:blink 1.6s ease-in-out infinite}
@@ -215,6 +221,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
     </div>
     <div class="clock num" id="clock">--:--</div>
   </header>
+  <div class="ayah glass blur" id="ayah" hidden><div class="at" id="ay-t"></div><div class="as"><span id="ay-s"></span><span id="ay-p"></span></div></div>
   <div class="chips" id="chips"></div>
 
   <section class="view on" id="v-today">
@@ -580,6 +587,8 @@ const meal=(k,i)=>{const a=MEALS[k][i];if(!a)return null;const e=EN()&&MEALS_EN[
 
 /* ========= الحالة ========= */
 let tasks=LS.g('tasks',[]),doneMap=LS.g('done',{}),fired=LS.g('fired',{}),picks=LS.g('picks',{}),snoozes=LS.g('snz',[]);
+// إذا كانت مهام أبو فارس محمّلة من قبل، يتعرّف عليه تلقائيًا
+if(!set.owner&&tasks.some(t=>WAIL.some(w=>w[1]===t.title||w[9]===t.title))){set.owner=true;LS.s('set',set)}
 const save=()=>{LS.s('tasks',tasks);LS.s('done',doneMap);LS.s('fired',fired);LS.s('picks',picks);LS.s('snz',snoozes);LS.s('set',set)};
 (function(){const lim=Date.now()-8*864e5;for(const o of [doneMap,fired,picks])for(const k in o)if(Date.parse(k)<lim)delete o[k]})();
 
@@ -1009,8 +1018,35 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderHea
 $('#splash')&&$('#splash').addEventListener('click',e=>e.currentTarget.remove());
 if('speechSynthesis'in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}
 
+/* ========= آية جديدة كل دخول — حتى نختم القرآن ========= */
+const AY_N=6236,AY_API='https://api.alquran.cloud/v1/ayah/';
+const arN=n=>Number(n).toLocaleString('ar-EG',{useGrouping:false});
+function ayPerm(){const p=Array.from({length:AY_N},(_,i)=>i+1);for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p}
+let ay=LS.g('ay',null),ayQ=LS.g('ayq',{}),ayBusy=false,ayHid=0;
+if(!ay||!Array.isArray(ay.p)||ay.p.length!==AY_N)ay={p:ayPerm(),i:0,k:0,cur:null};
+const aySave=()=>{LS.s('ay',ay);LS.s('ayq',ayQ)};
+async function ayGet(n){if(ayQ[n])return ayQ[n];const r=await fetch(AY_API+n+'/quran-simple',{cache:'no-store'});const d=(await r.json()).data;const v={t:d.text.trim(),s:d.surah.name,a:d.numberInSurah};ayQ[n]=v;return v}
+function ayDraw(){const c=ay.cur,box=$('#ayah');if(!c){box.hidden=true;return}
+  $('#ay-t').innerHTML='<b>﴿</b> '+esc(c.t)+' <b>﴾</b>';
+  $('#ay-s').textContent=c.s+' · '+(EN()?'Ayah '+c.a:'آية '+arN(c.a));
+  $('#ay-p').textContent=EN()?('📖 '+ay.i+' / '+AY_N+(ay.k?' · Khatmah '+ay.k:'')):('📖 '+arN(ay.i)+' من '+arN(AY_N)+(ay.k?' · الختمة '+arN(ay.k):''));
+  box.hidden=false;box.style.animation='none';box.offsetWidth;box.style.animation=''}
+async function ayNext(){if(ayBusy)return;ayBusy=true;
+  try{const n=ay.p[ay.i];const v=await ayGet(n);delete ayQ[n];ay.cur=v;ay.i++;
+    if(ay.i>=AY_N){ay.k=(ay.k||0)+1;ay.p=ayPerm();ay.i=0;toast(EN()?'🎉 We completed the whole Quran!':'🎉 ما شاء الله، ختمنا القرآن كاملًا')}
+    aySave()}catch(e){}
+  ayDraw();ayBusy=false;ayFill()}
+async function ayFill(){ // يجهّز الآيات القادمة لتظهر حتى بدون إنترنت
+  if(!navigator.onLine)return;const need=[];for(let k=0;k<30&&need.length<30;k++){const n=ay.p[(ay.i+k)%AY_N];if(!ayQ[n])need.push(n)}
+  for(let k=0;k<need.length;k+=5){try{await Promise.all(need.slice(k,k+5).map(n=>ayGet(n).catch(()=>{})))}catch(e){}}
+  LS.s('ayq',ayQ)}
+ayDraw();ayNext();
+$('#ayah').onclick=()=>ayNext();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)ayHid=Date.now();else if(ayHid&&Date.now()-ayHid>45000)ayNext()});
+addEventListener('online',ayFill);
+
 /* ========= التحديث المباشر ========= */
-const APP_V='8';
+const APP_V='9';
 async function liveUpdate(){
   if(!location.protocol.startsWith('http'))return;
   try{
