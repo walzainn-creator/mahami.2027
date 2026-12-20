@@ -1,4 +1,4 @@
-const C = 'mahami-v3';
+const C = 'mahami-v4';
 const F = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
