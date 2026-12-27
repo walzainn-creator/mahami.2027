@@ -1,4 +1,4 @@
-const C = 'mahami-v11';
+const C = 'mahami-v12';
 const F = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -7,7 +7,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))
+    caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('mahami-') && k !== C).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
